@@ -14,6 +14,7 @@ constexpr float kNeckHertz = 5.0f;
 constexpr float kNeckDamping = 0.35f;
 constexpr float kNeckLimit = 0.45f;       // radians either way
 constexpr float kCoastTorque = 6.0f;      // N*m of drag on undriven / released wheels
+constexpr float kCageImpactSpeed = 2.2f;  // m/s closing speed for a roof impact to dent the cage
 
 b2ShapeDef vehicleShapeDef()
 {
@@ -57,6 +58,7 @@ Vehicle::Vehicle(b2WorldId world, const VehicleDef& def, const VehicleTuning& tu
             b2ShapeDef shapeDef = vehicleShapeDef();
             shapeDef.density = part.density;
             shapeDef.material.friction = 0.45f;
+            shapeDef.enableHitEvents = true;  // impacts are judged by closing speed, not car speed
             rollCageShapes_.push_back(b2CreatePolygonShape(chassis_, &shapeDef, &polygon));
         }
     }
@@ -167,7 +169,6 @@ Vehicle::~Vehicle()
 void Vehicle::applyControls(float gas, float brake, float special, bool engineOn, bool nitroReady, float dt)
 {
     (void)dt;
-    preStepSpeed_ = speed();
     gas = clampf(gas, 0.0f, 1.0f);
     brake = clampf(brake, 0.0f, 1.0f);
     special = clampf(special, 0.0f, 1.0f);
@@ -244,17 +245,6 @@ bool Vehicle::bodyTouching(b2BodyId body)
     return false;
 }
 
-bool Vehicle::shapeTouching(b2ShapeId shape)
-{
-    if (!b2Shape_IsValid(shape)) return false;
-    b2ContactData contacts[8];
-    const int count = b2Shape_GetContactData(shape, contacts, 8);
-    for (int i = 0; i < count; ++i) {
-        if (contacts[i].manifold.pointCount > 0) return true;
-    }
-    return false;
-}
-
 void Vehicle::updateContacts(float dt)
 {
     for (Wheel& w : wheels_) w.onGround = bodyTouching(w.body);
@@ -264,16 +254,16 @@ void Vehicle::updateContacts(float dt)
     rollCageCooldown_ = std::fmax(0.0f, rollCageCooldown_ - dt);
     rollCageEvent_ = RollCageEvent::None;
     if (rollCageHitsLeft_ > 0) {
-        bool cageTouching = false;
-        for (b2ShapeId s : rollCageShapes_) {
-            if (shapeTouching(s)) {
-                cageTouching = true;
-                break;
+        // Box2D reports the closing speed of each hard contact from the last step.
+        float impact = 0.0f;
+        const b2ContactEvents events = b2World_GetContactEvents(world_);
+        for (int i = 0; i < events.hitCount; ++i) {
+            const b2ContactHitEvent& e = events.hitEvents[i];
+            for (b2ShapeId s : rollCageShapes_) {
+                if (B2_ID_EQUALS(s, e.shapeIdA) || B2_ID_EQUALS(s, e.shapeIdB)) impact = std::fmax(impact, e.approachSpeed);
             }
         }
-        const float impactSpeed = std::fmax(speed(), preStepSpeed_);
-        if ((cageTouching || headTouching_) && rollCageCooldown_ <= 0.0f &&
-            (impactSpeed > 2.2f || headTouching_)) {
+        if ((impact > kCageImpactSpeed || headTouching_) && rollCageCooldown_ <= 0.0f) {
             rollCageHitsLeft_--;
             rollCageCooldown_ = 0.65f;
             headTouching_ = false;
@@ -335,7 +325,11 @@ bool Vehicle::rearWheelOnGround() const
 
 bool Vehicle::frontWheelOnGround() const
 {
-    return !wheels_.empty() && wheels_.back().onGround;
+    // Wheels run rear to front; the front half includes the middle wheel of odd counts.
+    for (size_t i = wheels_.size() / 2; i < wheels_.size(); ++i) {
+        if (wheels_[i].onGround) return true;
+    }
+    return false;
 }
 
 b2Vec2 Vehicle::position() const { return b2Body_GetPosition(chassis_); }

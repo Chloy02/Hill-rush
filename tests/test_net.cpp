@@ -168,12 +168,16 @@ TEST("net: messages survive encoding")
     CarSnapshot s = snapshotAt(3.5f, 120.0f);
     s.player = 4;
     s.pose.crashed = true;
+    s.pose.boosting = true;
+    s.pose.rollCageDamage = 2;
+    s.pose.rollCageBroken = true;
     s.state = RacerState::Crashed;
     const std::vector<uint8_t> sb = encode(s);
     CarSnapshot sback;
     CHECK(decode(sb.data(), sb.size(), sback));
     CHECK(sback.player == 4 && sback.time == 3.5f && sback.distance == 120.0f);
     CHECK(sback.state == RacerState::Crashed && sback.pose.crashed);
+    CHECK(sback.pose.boosting && !sback.pose.thrusting && sback.pose.rollCageBroken && sback.pose.rollCageDamage == 2);
     CHECK(sback.pose.wheels.size() == 2);
     CHECK_NEAR(sback.pose.chassis.p.x, 120.0f, 1e-4);
     CHECK_NEAR(sback.pose.chassis.q.c, s.pose.chassis.q.c, 1e-5);

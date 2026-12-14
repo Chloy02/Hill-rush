@@ -96,7 +96,6 @@ private:
     };
 
     static bool bodyTouching(b2BodyId body);
-    static bool shapeTouching(b2ShapeId shape);
     void updateMassProperties();
 
     const VehicleDef* def_;
@@ -114,7 +113,6 @@ private:
     float probeRadius_ = 1.0f;
     float totalMass_ = 1.0f;
     float systemInertia_ = 1.0f;
-    float preStepSpeed_ = 0.0f;
     bool headTouching_ = false;
     bool chassisTouching_ = false;
     bool thrusting_ = false;

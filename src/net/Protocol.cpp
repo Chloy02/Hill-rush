@@ -215,6 +215,10 @@ std::vector<uint8_t> encode(const CarSnapshot& m)
     w.f32(m.time);
     w.f32(m.distance);
     w.u8(static_cast<uint8_t>(m.state) | (m.pose.crashed ? 0x80 : 0));
+    // Effects the other players draw: flames, and how dented the roll cage is.
+    const int damage = m.pose.rollCageDamage < 0 ? 0 : (m.pose.rollCageDamage > 15 ? 15 : m.pose.rollCageDamage);
+    w.u8(static_cast<uint8_t>((m.pose.thrusting ? 0x01 : 0) | (m.pose.boosting ? 0x02 : 0) |
+                              (m.pose.rollCageBroken ? 0x04 : 0) | (damage << 4)));
     w.f32(m.velocity.x);
     w.f32(m.velocity.y);
     writeTransform(w, m.pose.chassis);
@@ -238,6 +242,11 @@ bool decode(const uint8_t* data, size_t size, CarSnapshot& out)
     if (!validState(state & 0x7F)) return false;
     m.state = static_cast<RacerState>(state & 0x7F);
     m.pose.crashed = (state & 0x80) != 0;
+    const uint8_t fx = r.u8();
+    m.pose.thrusting = (fx & 0x01) != 0;
+    m.pose.boosting = (fx & 0x02) != 0;
+    m.pose.rollCageBroken = (fx & 0x04) != 0;
+    m.pose.rollCageDamage = fx >> 4;
     m.velocity = {sane(r.f32()), sane(r.f32())};
     m.pose.chassis = readTransform(r);
     m.pose.head = readTransform(r);

@@ -24,10 +24,10 @@ Or use one of the packages in `dist/`:
 
 | File | Use it on | How |
 |---|---|---|
-| `HillRush-1.1.0-x86_64.AppImage` | any distro | `chmod +x HillRush-*.AppImage && ./HillRush-*.AppImage` |
-| `hillrush_1.1.0_amd64.deb` | Debian, Ubuntu, Mint, Pop!_OS | `sudo apt install ./hillrush_1.1.0_amd64.deb`, then start *Hill Rush* from the menu |
-| `hillrush-1.1.0-linux-x86_64.tar.gz` | any distro, no root | unpack, then `./hillrush` or `./install.sh` for a menu entry |
-| `HillRush-1.1.0-windows-x64.zip` | Windows 10 / 11 (64-bit) | unzip, double-click `HillRush.exe` (SmartScreen: *More info* → *Run anyway*, it isn't code-signed) |
+| `HillRush-1.2.0-x86_64.AppImage` | any distro | `chmod +x HillRush-*.AppImage && ./HillRush-*.AppImage` |
+| `hillrush_1.2.0_amd64.deb` | Debian, Ubuntu, Mint, Pop!_OS | `sudo apt install ./hillrush_1.2.0_amd64.deb`, then start *Hill Rush* from the menu |
+| `hillrush-1.2.0-linux-x86_64.tar.gz` | any distro, no root | unpack, then `./hillrush` or `./install.sh` for a menu entry |
+| `HillRush-1.2.0-windows-x64.zip` | Windows 10 / 11 (64-bit) | unzip, double-click `HillRush.exe` (SmartScreen: *More info* → *Run anyway*, it isn't code-signed) |
 
 The binary needs only glibc 2.28+, X11 (or XWayland) and OpenGL 3.3, so it
 runs on Ubuntu 20.04+, Debian 10+, Fedora, Arch, openSUSE and friends.

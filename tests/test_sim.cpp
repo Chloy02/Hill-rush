@@ -2,6 +2,7 @@
 
 #include "core/Math.hpp"
 #include "core/Noise.hpp"
+#include "sim/Bot.hpp"
 #include "sim/Defs.hpp"
 #include "sim/Pickups.hpp"
 #include "sim/Pose.hpp"
@@ -694,4 +695,39 @@ TEST("new vehicles perform finite bot runs across new and classic stages")
             CHECK(r.result.distance > 100.0f);
         }
     }
+}
+
+TEST("a wheelie never counts while any front-half wheel is on the ground")
+{
+    // Tank (6 wheels) and Moonlander (3) used to count cresting a hill as a wheelie,
+    // because only the very front wheel was checked.
+    for (const char* veh : {"tank", "moonlander"}) {
+        Session s(*findStage("countryside"), *findVehicle(veh), kStockLevels, 0.0f);
+        Bot bot;
+        const Vehicle& v = s.vehicle();
+        int bad = 0;
+        for (int i = 0; i < 60 * 120 && !s.isOver(); ++i) {
+            const float before = s.wheelieTime();
+            s.step(bot.think(s));
+            s.events().clear();
+            if (s.wheelieTime() <= before) continue;  // wheelie clock only runs while one is active
+            for (int w = v.wheelCount() / 2; w < v.wheelCount(); ++w) bad += v.wheelOnGround(w) ? 1 : 0;
+        }
+        std::fprintf(stderr, "  %s: %d bad wheelie steps\n", veh, bad);
+        CHECK(bad == 0);
+    }
+}
+
+TEST("a roll cage takes damage from impacts, not from sliding on it")
+{
+    Session s(*findStage("countryside"), *findVehicle("rally"), kStockLevels, 0.0f);
+    runFor(s, 20);
+    // Lay it on its roof just above the ground, then shove it along at 7 m/s.
+    s.vehicleForTesting().rigidMove(kPi, {0.0f, 0.4f});
+    b2Body_SetLinearVelocity(s.vehicle().chassisBody(), {7.0f, 0.0f});
+    const auto events = runFor(s, 60);
+    CHECK(countEvents(events, EventType::RollCageHit) == 0);
+    CHECK(countEvents(events, EventType::RollCageBreak) == 0);
+    CHECK(s.vehicle().rollCageHitsLeft() == s.vehicle().rollCageMaxHits());
+    CHECK(countEvents(events, EventType::Crash) == 0);
 }
