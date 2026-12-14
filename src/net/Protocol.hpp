@@ -11,7 +11,7 @@
 namespace hr::net {
 
 // Bump when messages change shape: players on different versions can't race.
-inline constexpr uint16_t kProtocolVersion = 1;
+inline constexpr uint16_t kProtocolVersion = 2;  // 2: snapshot effect flags, vehicles/stages of 1.2
 inline constexpr uint16_t kDefaultPort = 47821;    // race traffic (UDP)
 inline constexpr uint16_t kDiscoveryPort = 47820;  // finding rooms on the local network (UDP broadcast)
 inline constexpr int kMaxPlayers = 4;

@@ -24,10 +24,10 @@ Or use one of the packages in `dist/`:
 
 | File | Use it on | How |
 |---|---|---|
-| `HillRush-1.1.0-x86_64.AppImage` | any distro | `chmod +x HillRush-*.AppImage && ./HillRush-*.AppImage` |
-| `hillrush_1.1.0_amd64.deb` | Debian, Ubuntu, Mint, Pop!_OS | `sudo apt install ./hillrush_1.1.0_amd64.deb`, then start *Hill Rush* from the menu |
-| `hillrush-1.1.0-linux-x86_64.tar.gz` | any distro, no root | unpack, then `./hillrush` or `./install.sh` for a menu entry |
-| `HillRush-1.1.0-windows-x64.zip` | Windows 10 / 11 (64-bit) | unzip, double-click `HillRush.exe` (SmartScreen: *More info* → *Run anyway*, it isn't code-signed) |
+| `HillRush-1.2.0-x86_64.AppImage` | any distro | `chmod +x HillRush-*.AppImage && ./HillRush-*.AppImage` |
+| `hillrush_1.2.0_amd64.deb` | Debian, Ubuntu, Mint, Pop!_OS | `sudo apt install ./hillrush_1.2.0_amd64.deb`, then start *Hill Rush* from the menu |
+| `hillrush-1.2.0-linux-x86_64.tar.gz` | any distro, no root | unpack, then `./hillrush` or `./install.sh` for a menu entry |
+| `HillRush-1.2.0-windows-x64.zip` | Windows 10 / 11 (64-bit) | unzip, double-click `HillRush.exe` (SmartScreen: *More info* → *Run anyway*, it isn't code-signed) |
 
 The binary needs only glibc 2.28+, X11 (or XWayland) and OpenGL 3.3, so it
 runs on Ubuntu 20.04+, Debian 10+, Fedora, Arch, openSUSE and friends.
@@ -38,6 +38,7 @@ runs on Ubuntu 20.04+, Debian 10+, Fedora, Arch, openSUSE and friends.
 |---|---|---|---|
 | Gas | Right / D | A, right trigger | GAS pedal |
 | Brake / reverse | Left / A | X, left trigger | BRAKE pedal |
+| Nitro boost / Thrusters | Space / W / Up | Y | NITRO / THRUST pedal |
 | Pause | Esc / P | Start | pause button |
 | Restart run | R | Back | |
 | Fullscreen | F11 / Alt+Enter | | |
@@ -123,8 +124,13 @@ If a room doesn't show up or you can't join:
   apart the further you go.
 * If the driver's head touches the ground it's **Driver Down**.
 * Coins come in clusters every 30 m and are worth more the further you get.
-* Bonuses: air time (from 2 s), **FLIP** / **BACK FLIP** (+1000 each) and a
-  one-time **NECK FLIP** (+2500).
+* Bonuses: air time (from 2 s), wheelies (from 2 s), **FLIP** / **BACK FLIP**
+  (+1000 each), **CLEAN LANDING** (+500 per flip), **LUCKY FUEL** (+1000 when
+  refuelling while coasting on empty), and a one-time **NECK FLIP** (+2500).
+* Stunts and coins charge the **Nitro Boost** bar (`Space` / `W` / `Up`) on
+  standard vehicles; on the **Moonlander**, `Space` fires downward **Rocket
+  Thrusters** (burning extra fuel). The **Rally Car** has a breakable **Roll
+  Cage** that absorbs roof impacts before snapping off.
 * Every stage has level checkpoints (every 200 m on Countryside) that pay a
   one-time reward.
 * Upgrades cost `level² × 1000` coins (more for some parts).
