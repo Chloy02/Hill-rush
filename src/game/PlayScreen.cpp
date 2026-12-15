@@ -274,13 +274,14 @@ void PlayScreen::draw()
     Ui& ui = app_.ui();
     const bool frozen = paused_ || showResults_;
     others_.clear();
-    if (ghostDef_) {
+    const bool showGhost = ghostDef_ && app_.progress().settings.showGhost;
+    if (showGhost) {
         // Match our own car, which is drawn between the last two physics steps.
         const float t = run_->session().time() - (frozen ? 0.0f : (1.0f - app_.interpolation()) * kFixedDt);
         others_.push_back({ghostDef_, ghost_.at(t), 0.45f});
     }
     run_->drawWorld(time_, frozen, debug_, others_);
-    if (ghostDef_ && !showResults_) {
+    if (showGhost && !showResults_) {
         char tag[32];
         std::snprintf(tag, sizeof(tag), "BEST %dm", static_cast<int>(ghost_.distance));
         const Vector2 at = run_->view().toScreen(b2Add(others_.front().pose.chassis.p, {0.0f, 1.8f}));

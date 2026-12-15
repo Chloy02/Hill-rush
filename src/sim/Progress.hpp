@@ -13,6 +13,7 @@ struct Settings {
     float musicVolume = 0.55f;
     bool fullscreen = false;
     bool showFps = false;
+    bool showGhost = true;  // race your best run as a see-through car
     Difficulty difficulty = Difficulty::Easy;
     std::string playerName;  // online races; empty = not chosen yet
 };

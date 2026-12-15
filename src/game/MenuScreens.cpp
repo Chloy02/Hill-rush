@@ -1,4 +1,5 @@
 #include "core/Math.hpp"
+#include "core/Paths.hpp"
 #include "core/Version.hpp"
 #include "game/DemoWorld.hpp"
 #include "game/Draw.hpp"
@@ -12,6 +13,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <filesystem>
 
 namespace hr {
 
@@ -498,6 +500,9 @@ public:
         y += 64.0f;
         label("Show FPS");
         s.showFps = ui.toggle("fps", ui.centered(60, y, 70, 38), s.showFps);
+        ui.text("Ghost car", {ui.width() * 0.5f + ui.px(140), ui.height() * 0.5f + ui.px(y - 18)}, ui.px(32), WHITE,
+                Align::Left);
+        s.showGhost = ui.toggle("ghost", ui.centered(330, y, 70, 38), s.showGhost);
         y += 78.0f;
 
         const char* resetLabel = resetArmed_ > 0.0f ? "REALLY RESET?" : "RESET PROGRESS";
@@ -507,6 +512,8 @@ public:
                 app_.progress() = Progress();
                 app_.progress().settings = keep;
                 app_.saveProgress();
+                std::error_code ignored;  // the bests are gone, so are their ghosts
+                std::filesystem::remove_all(paths::dataDir() + "/ghosts", ignored);
                 resetArmed_ = 0.0f;
                 app_.audio().play(Sfx::GameOver);
             } else {
