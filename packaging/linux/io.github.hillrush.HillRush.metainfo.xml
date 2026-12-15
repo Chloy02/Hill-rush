@@ -29,6 +29,11 @@
     <binary>hillrush</binary>
   </provides>
   <releases>
+    <release version="1.2.2" date="2026-12-15">
+      <description>
+        <p>Every package is now tested on seven Linux distributions and under Wine before it is published.</p>
+      </description>
+    </release>
     <release version="1.2.1" date="2026-12-15">
       <description>
         <p>Now also available as an RPM (Fedora, RHEL, openSUSE) and as a Flatpak.</p>
