@@ -136,6 +136,13 @@ If a room doesn't show up or you can't join:
 * Every stage has level checkpoints (every 200 m on Countryside) that pay a
   one-time reward.
 * Upgrades cost `level² × 1000` coins (more for some parts).
+* **Ghost:** your best run on each stage, vehicle and difficulty comes back as a
+  see-through car to race against (saved in a `ghosts` folder next to the save).
+* **Daily Challenge** (title screen): one stage, vehicle and twist per day
+  (low gravity, fuel drought, slippery ground or gold rush), the same for
+  everyone on the same version. Stock parts, Medium difficulty, whatever you
+  have unlocked. Coins count; stage records and level rewards don't. Your best
+  of the day is kept and raced as a ghost. A new one starts at midnight UTC.
 
 Progress is saved to `~/.local/share/hillrush/save.txt` (or `$XDG_DATA_HOME/hillrush`;
 the Flatpak keeps its own in `~/.var/app/io.github.hillrush.HillRush/data/hillrush`),
@@ -179,6 +186,7 @@ cmake --build build -j
 hillrush --help                       all options
 hillrush --windowed --size 1600x900   window size
 hillrush --play desert:bike           skip the menus (locked content = test drive, nothing saved)
+hillrush --daily                      skip the menus and start today's daily challenge
 hillrush --host / --join ADDRESS      online race: open a room / join one (--name NAME)
 hillrush --autoplay                   let the autopilot drive (test drive; add --stunts for flips)
 hillrush --sim --stage moon --vehicle racecar --seconds 300

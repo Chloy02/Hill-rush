@@ -32,6 +32,7 @@ void printHelp()
         "  --data-dir DIR          where to keep the save file and screenshots\n"
         "                          (default: ~/.local/share/hillrush)\n"
         "  --play STAGE[:VEHICLE]  skip the menus and start driving\n"
+        "  --daily                 skip the menus and start today's daily challenge\n"
         "  --difficulty LEVEL      easy, medium or hard (also selectable in Settings)\n"
         "  --autoplay              let the autopilot drive (add --stunts for flips)\n\n"
         "Online races (see README):\n"
@@ -137,7 +138,8 @@ int main(int argc, char** argv)
             const size_t colon = v.find(':');
             game.playStage = v.substr(0, colon);
             if (colon != std::string::npos) game.playVehicle = v.substr(colon + 1);
-        } else if (arg == "--autoplay") game.autoplay = true;
+        } else if (arg == "--daily") game.daily = true;
+        else if (arg == "--autoplay") game.autoplay = true;
         else if (arg == "--stunts") {
             game.stunts = true;
             sim.stunts = true;

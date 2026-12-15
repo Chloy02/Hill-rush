@@ -19,6 +19,30 @@ const Color kInk{36, 26, 34, 255};
 float screenW() { return static_cast<float>(GetScreenWidth()); }
 float screenH() { return static_cast<float>(GetScreenHeight()); }
 
+// Draws a car see-through as one layer: into an offscreen texture first, so
+// its overlapping parts don't show through each other. Call inside BeginMode2D(cam).
+void drawSeeThrough(const VehicleDef& def, const VehiclePose& pose, float time, float alpha, const Camera2D& cam)
+{
+    static RenderTexture2D target{};  // shortcut: one shared texture, never unloaded; freed with the GL context at exit
+    const int w = GetScreenWidth();
+    const int h = GetScreenHeight();
+    if (target.texture.width != w || target.texture.height != h) {
+        if (target.id != 0) UnloadRenderTexture(target);
+        target = LoadRenderTexture(w, h);
+    }
+    EndMode2D();
+    BeginTextureMode(target);
+    ClearBackground(BLANK);
+    BeginMode2D(cam);
+    drawVehicle(def, pose, time);
+    EndMode2D();
+    EndTextureMode();
+    // Render textures are stored upside down, hence the negative height.
+    DrawTextureRec(target.texture, {0.0f, 0.0f, static_cast<float>(w), -static_cast<float>(h)}, {0.0f, 0.0f},
+                   Fade(WHITE, alpha));
+    BeginMode2D(cam);
+}
+
 void fillEllipse(b2Vec2 c, float rx, float ry, Color color)
 {
     constexpr int kSegments = 28;
@@ -265,7 +289,9 @@ void WorldView::draw(const Session& session, const VehiclePose& pose, const Part
     drawPickups(session, assets, time);
     particles.draw();
     for (const OtherCar& car : others) {
-        if (car.def) drawVehicle(*car.def, car.pose, time);
+        if (!car.def) continue;
+        if (car.alpha < 1.0f) drawSeeThrough(*car.def, car.pose, time, car.alpha, camera());
+        else drawVehicle(*car.def, car.pose, time);
     }
     drawVehicle(session.vehicle().def(), pose, time);
     particles.drawPopups(assets.font(40.0f));

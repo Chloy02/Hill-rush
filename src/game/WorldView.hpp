@@ -13,10 +13,11 @@
 
 namespace hr {
 
-// Another player's car in an online race.
+// Another player's car in an online race, or a ghost (alpha < 1).
 struct OtherCar {
     const VehicleDef* def = nullptr;
     VehiclePose pose;
+    float alpha = 1.0f;
 };
 
 // Draws a running session: sky, parallax background, terrain, pickups,
