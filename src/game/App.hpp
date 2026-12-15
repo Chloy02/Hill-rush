@@ -21,6 +21,7 @@ struct LaunchOptions {
     std::string playStage;      // skip the menus and start a run
     std::string playVehicle;
     bool autoplay = false;      // the bot drives (and restarts runs)
+    bool daily = false;         // skip the menus and start today's daily challenge
     bool stunts = false;        // ...and tries flips on big jumps
     std::string difficulty;     // overrides the saved difficulty setting ("easy"/"medium"/"hard")
     std::string script;         // automation script for scripted play-tests

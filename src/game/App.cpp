@@ -133,6 +133,9 @@ int App::run()
         if (options_.hostRoom && hostOnline(error)) showRoom();
         else if (!options_.hostRoom && joinOnline(options_.joinAddress, error)) showOnlineMenu();
         else showOnlineMenu(error);
+    } else if (options_.daily) {
+        audio_.setMusicOn(true);
+        switchTo(makeDailyPlayScreen(*this));
     } else if (!options_.playStage.empty() || options_.autoplay) {
         const std::string stage = options_.playStage.empty() ? progress_.selectedStage : options_.playStage;
         const std::string vehicle = options_.playVehicle.empty() ? progress_.selectedVehicle : options_.playVehicle;

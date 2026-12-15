@@ -3,7 +3,9 @@
 #include "core/Math.hpp"
 #include "core/Noise.hpp"
 #include "sim/Bot.hpp"
+#include "sim/Daily.hpp"
 #include "sim/Defs.hpp"
+#include "sim/Ghost.hpp"
 #include "sim/Pickups.hpp"
 #include "sim/Pose.hpp"
 #include "sim/Progress.hpp"
@@ -13,6 +15,7 @@
 
 #include <cmath>
 #include <numeric>
+#include <set>
 
 using namespace hr;
 
@@ -730,4 +733,53 @@ TEST("a roll cage takes damage from impacts, not from sliding on it")
     CHECK(countEvents(events, EventType::RollCageBreak) == 0);
     CHECK(s.vehicle().rollCageHitsLeft() == s.vehicle().rollCageMaxHits());
     CHECK(countEvents(events, EventType::Crash) == 0);
+}
+
+TEST("ghost files round-trip and corrupt ones are refused")
+{
+    Session s(*findStage("countryside"), *findVehicle("tank"), kStockLevels, 0.0f);
+    Ghost g;
+    g.vehicle = "tank";
+    g.record(0, s);
+    for (int i = 1; i <= 30; ++i) {
+        s.step({1.0f, 0.0f});
+        g.record(i, s);
+    }
+    g.distance = s.distance();
+    CHECK(g.frames.size() == 11);
+
+    Ghost back;
+    const std::string data = g.serialize();
+    CHECK(Ghost::deserialize(data, back));
+    CHECK(back.vehicle == "tank" && back.frames.size() == g.frames.size() && back.frames[5].wheels.size() == 6);
+    CHECK_NEAR(back.frames[7].chassis.p.x, g.frames[7].chassis.p.x, 1e-5);
+    CHECK_NEAR(back.at(1e6f).chassis.p.x, g.frames.back().chassis.p.x, 1e-5);  // waits where the run ended
+
+    Ghost untouched;
+    CHECK(!Ghost::deserialize(data.substr(0, data.size() - 1), untouched));
+    CHECK(!Ghost::deserialize("XXXX" + data.substr(4), untouched));
+    CHECK(!Ghost::deserialize("", untouched));
+    CHECK(untouched.frames.empty());
+}
+
+TEST("the daily challenge is the same for everyone on a day and its best is saved")
+{
+    const DailyChallenge a = dailyChallenge(20261215);
+    const DailyChallenge b = dailyChallenge(20261215);
+    CHECK(a.stage == b.stage && a.vehicle == b.vehicle && a.twist == b.twist);
+    std::set<std::string> combos;
+    for (int day = 1; day <= 28; ++day) {
+        const DailyChallenge c = dailyChallenge(20270200 + day);
+        combos.insert(c.stage->id + c.vehicle->id + c.twistName());
+    }
+    CHECK(combos.size() > 20);
+    CHECK(todayUtc() > 20260000 && todayUtc() < 99991232);
+
+    Progress p;
+    p.recordDaily(20261215, 300.0f);
+    p.recordDaily(20261215, 120.0f);
+    Progress loaded;
+    loaded.deserialize(p.serialize());
+    CHECK(loaded.dailyBest(20261215) == 300.0f);
+    CHECK(loaded.dailyBest(20261216) == 0.0f);  // a new day starts from scratch
 }

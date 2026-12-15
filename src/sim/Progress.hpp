@@ -67,6 +67,15 @@ public:
     void recordDistance(const std::string& stageId, const std::string& vehicleId, float distance,
                         Difficulty d = Difficulty::Easy);
 
+    // Daily challenge: only today's best is kept.
+    float dailyBest(int date) const { return date == dailyDate_ ? dailyBest_ : 0.0f; }
+    void recordDaily(int date, float distance)
+    {
+        if (date != dailyDate_) dailyBest_ = 0.0f;
+        dailyDate_ = date;
+        if (distance > dailyBest_) dailyBest_ = distance;
+    }
+
     // Spends coins if affordable. Returns false (and changes nothing) otherwise.
     bool spend(long long amount);
 
@@ -76,6 +85,8 @@ private:
     std::map<std::string, UpgradeLevels> upgrades_;
     std::map<std::string, float> best_;  // key: stage|vehicle (Easy) or stage|vehicle|<difficulty>
     std::map<std::string, int> levels_;  // key: stage (Easy) or stage@<difficulty>
+    int dailyDate_ = 0;                  // YYYYMMDD of dailyBest_
+    float dailyBest_ = 0.0f;
 };
 
 } // namespace hr

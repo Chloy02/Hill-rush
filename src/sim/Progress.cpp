@@ -150,6 +150,7 @@ std::string Progress::serialize() const
     out << "settings.showfps=" << (settings.showFps ? 1 : 0) << "\n";
     out << "settings.difficulty=" << difficultyDef(settings.difficulty).key << "\n";
     if (!settings.playerName.empty()) out << "settings.name=" << settings.playerName << "\n";
+    if (dailyDate_ != 0) out << "daily.date=" << dailyDate_ << "\ndaily.best=" << dailyBest_ << "\n";
     out << "stats.runs=" << stats.runs << "\n";
     out << "stats.distance=" << static_cast<long long>(stats.totalDistance) << "\n";
     out << "stats.coins=" << stats.totalCoins << "\n";
@@ -178,6 +179,8 @@ void Progress::deserialize(const std::string& text)
         else if (key == "settings.showfps") settings.showFps = parseBool(value);
         else if (key == "settings.difficulty") settings.difficulty = difficultyFromKey(value);
         else if (key == "settings.name") settings.playerName = value.substr(0, 32);
+        else if (key == "daily.date") dailyDate_ = static_cast<int>(std::clamp(parseInt(value, 0), 0LL, 99991231LL));
+        else if (key == "daily.best") dailyBest_ = std::max(0.0f, parseFloat(value, 0.0f));
         else if (key == "stats.runs") stats.runs = static_cast<int>(parseInt(value, 0));
         else if (key == "stats.distance") stats.totalDistance = static_cast<double>(parseInt(value, 0));
         else if (key == "stats.coins") stats.totalCoins = parseInt(value, 0);

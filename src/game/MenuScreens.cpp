@@ -66,7 +66,11 @@ public:
             app_.showStageSelect();
             return;
         }
-        if (ui.button("online", ui.centered(0, 144, 320, 64), "ONLINE RACE", ButtonKind::Info, true, 34)) {
+        if (ui.button("daily", ui.centered(-160, 144, 300, 64), "DAILY CHALLENGE", ButtonKind::Info, true, 30)) {
+            app_.switchTo(makeDailyPlayScreen(app_));
+            return;
+        }
+        if (ui.button("online", ui.centered(160, 144, 300, 64), "ONLINE RACE", ButtonKind::Info, true, 30)) {
             app_.showOnlineMenu();
             return;
         }

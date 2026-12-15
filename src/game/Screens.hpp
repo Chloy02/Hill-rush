@@ -13,6 +13,8 @@ std::unique_ptr<Screen> makeStageSelectScreen(App& app);
 std::unique_ptr<Screen> makeGarageScreen(App& app, bool backToTitle = false);
 std::unique_ptr<Screen> makeSettingsScreen(App& app);
 std::unique_ptr<Screen> makePlayScreen(App& app, const std::string& stageId, const std::string& vehicleId);
+// Today's daily challenge (same stage, vehicle and twist for everyone).
+std::unique_ptr<Screen> makeDailyPlayScreen(App& app);
 
 // Online races: find / host a room, the room itself, and the race.
 std::unique_ptr<Screen> makeOnlineMenuScreen(App& app, const std::string& message);
