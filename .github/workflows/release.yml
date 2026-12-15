@@ -1,23 +1,31 @@
 name: Release
 
-# Push a tag like v1.2.0 and this builds every package and publishes a GitHub
-# Release with them attached:
-#   git tag v1.2.0 && git push origin v1.2.0
+# Push a tag like v1.2.1 and this builds every package, tests it, and
+# publishes a GitHub Release with them attached:
+#   git tag v1.2.1 && git push origin v1.2.1
 # The tag must match the VERSION in CMakeLists.txt (checked below).
+#
+# Jobs run on separate machines; `needs:` decides what waits for what:
+#
+#   version ─┬─ linux ───── test-linux (7 distros at once) ─┬─ publish
+#            └─ windows (cross-compile, then Wine test) ────┘
+#
+# Nothing is published unless every build and every test passed.
 on:
   push:
     tags: ["v*"]
-  workflow_dispatch:   # manual run: builds the packages and uploads them as a workflow artifact only
+  workflow_dispatch:   # manual run: builds and tests, packages stay as workflow artifacts
 
 permissions:
   contents: write
 
 jobs:
-  release:
+  version:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Read version from CMakeLists.txt
         id: ver
@@ -34,30 +42,89 @@ jobs:
             exit 1
           fi
 
-      # Compiles in containers (AlmaLinux 8 for Linux, MinGW for Windows) and
-      # runs the unit tests there before packaging.
-      - name: Build all packages
-        run: ./scripts/build-all.sh
+  linux:
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
 
-      - name: Upload packages as a workflow artifact
-        uses: actions/upload-artifact@v4
+      # Compiles and runs the unit tests in an AlmaLinux 8 container, then
+      # packages that one binary as AppImage, .deb, .rpm, Flatpak and .tar.gz.
+      - name: Build Linux packages
+        run: ./scripts/build-release.sh
+
+      - uses: actions/upload-artifact@v7
         with:
-          name: HillRush-${{ steps.ver.outputs.version }}
+          name: HillRush-${{ needs.version.outputs.version }}-linux
           path: |
             dist/*.AppImage
             dist/*.deb
-            dist/*.tar.gz
             dist/*.rpm
             dist/*.flatpak
-            dist/*.zip
-            dist/SHA256SUMS
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  test-linux:
+    needs: [version, linux]
+    name: test ${{ matrix.image }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false  # one distro failing still reports all the others
+      matrix:
+        image: ["ubuntu:20.04", "ubuntu:22.04", "ubuntu:24.04", "debian:11", "debian:12", "fedora:41", "archlinux:latest"]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: HillRush-${{ needs.version.outputs.version }}-linux
+          path: dist
+
+      - name: Install, run and render in a clean container
+        run: |
+          chmod +x dist/*.AppImage  # artifacts don't keep the executable bit
+          ./scripts/test-packages.sh "${{ matrix.image }}"
+
+  windows:
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the Windows package (MinGW cross-compile)
+        run: ./scripts/build-windows.sh
+
+      - name: Test under Wine (unit tests, then a few seconds of play)
+        run: ./scripts/test-windows.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: HillRush-${{ needs.version.outputs.version }}-windows
+          path: dist/*.zip
+          if-no-files-found: error
+
+  publish:
+    needs: [version, test-linux, windows]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: HillRush-*
+          path: dist
+          merge-multiple: true
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            --title "Hill Rush ${{ steps.ver.outputs.version }}" \
+          cd dist
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --title "Hill Rush ${{ needs.version.outputs.version }}" \
             --generate-notes \
-            dist/*.AppImage dist/*.deb dist/*.tar.gz dist/*.rpm dist/*.flatpak dist/*.zip dist/SHA256SUMS
+            ./*
