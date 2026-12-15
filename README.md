@@ -24,12 +24,12 @@ Or use one of the packages in `dist/`:
 
 | File | Use it on | How |
 |---|---|---|
-| `HillRush-1.2.0-x86_64.AppImage` | any distro | `chmod +x HillRush-*.AppImage && ./HillRush-*.AppImage` |
-| `hillrush_1.2.0_amd64.deb` | Debian, Ubuntu, Mint, Pop!_OS | `sudo apt install ./hillrush_1.2.0_amd64.deb`, then start *Hill Rush* from the menu |
-| `hillrush-1.2.0-1.x86_64.rpm` | Fedora, RHEL, AlmaLinux, Rocky, openSUSE | `sudo dnf install ./hillrush-1.2.0-1.x86_64.rpm` (openSUSE: `sudo zypper install ./hillrush-*.rpm`), then start *Hill Rush* from the menu |
-| `HillRush-1.2.0-x86_64.flatpak` | any distro with Flatpak | `flatpak install --user ./HillRush-1.2.0-x86_64.flatpak`, then `flatpak run io.github.hillrush.HillRush` (fetches its runtime from Flathub on first install) |
-| `hillrush-1.2.0-linux-x86_64.tar.gz` | any distro, no root | unpack, then `./hillrush` or `./install.sh` for a menu entry |
-| `HillRush-1.2.0-windows-x64.zip` | Windows 10 / 11 (64-bit) | unzip, double-click `HillRush.exe` (SmartScreen: *More info* → *Run anyway*, it isn't code-signed) |
+| `HillRush-1.2.1-x86_64.AppImage` | any distro | `chmod +x HillRush-*.AppImage && ./HillRush-*.AppImage` |
+| `hillrush_1.2.1_amd64.deb` | Debian, Ubuntu, Mint, Pop!_OS | `sudo apt install ./hillrush_1.2.1_amd64.deb`, then start *Hill Rush* from the menu |
+| `hillrush-1.2.1-1.x86_64.rpm` | Fedora, RHEL, AlmaLinux, Rocky, openSUSE | `sudo dnf install ./hillrush-1.2.1-1.x86_64.rpm` (openSUSE: `sudo zypper install ./hillrush-*.rpm`), then start *Hill Rush* from the menu |
+| `HillRush-1.2.1-x86_64.flatpak` | any distro with Flatpak | `flatpak install --user ./HillRush-1.2.1-x86_64.flatpak`, then `flatpak run io.github.hillrush.HillRush` (fetches its runtime from Flathub on first install) |
+| `hillrush-1.2.1-linux-x86_64.tar.gz` | any distro, no root | unpack, then `./hillrush` or `./install.sh` for a menu entry |
+| `HillRush-1.2.1-windows-x64.zip` | Windows 10 / 11 (64-bit) | unzip, double-click `HillRush.exe` (SmartScreen: *More info* → *Run anyway*, it isn't code-signed) |
 
 The binary needs only glibc 2.28+, X11 (or XWayland) and OpenGL 3.3, so it
 runs on Ubuntu 20.04+, Debian 10+, Fedora, Arch, openSUSE and friends.

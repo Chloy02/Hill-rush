@@ -29,6 +29,11 @@
     <binary>hillrush</binary>
   </provides>
   <releases>
+    <release version="1.2.1" date="2026-12-15">
+      <description>
+        <p>Now also available as an RPM (Fedora, RHEL, openSUSE) and as a Flatpak.</p>
+      </description>
+    </release>
     <release version="1.2.0" date="2026-12-14">
       <description>
         <p>Nitro boost, the Moonlander, Rally Car and Tank, the Muddy Forest and Cave stages, wheelies and clean landings.</p>
