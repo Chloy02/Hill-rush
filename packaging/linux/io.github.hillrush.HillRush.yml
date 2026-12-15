@@ -1,0 +1,25 @@
+# Flatpak manifest. scripts/build-release.sh copies it next to a files/ folder
+# holding the binary it already built and tested, plus icons and licences.
+id: io.github.hillrush.HillRush
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+command: hillrush
+finish-args:
+  - --share=ipc
+  - --socket=x11        # the game draws through X11 (XWayland on Wayland desktops)
+  - --device=all        # OpenGL and gamepads
+  - --socket=pulseaudio
+  - --share=network     # online races: room discovery and racing over UDP
+modules:
+  - name: hillrush
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 hillrush /app/bin/hillrush
+      - install -Dm644 io.github.hillrush.HillRush.desktop /app/share/applications/io.github.hillrush.HillRush.desktop
+      - install -Dm644 io.github.hillrush.HillRush.metainfo.xml /app/share/metainfo/io.github.hillrush.HillRush.metainfo.xml
+      - for size in 32 48 64 128 256 512; do install -Dm644 icons/$size.png /app/share/icons/hicolor/${size}x${size}/apps/io.github.hillrush.HillRush.png; done
+      - install -Dm644 THIRD-PARTY-LICENSES.txt /app/share/licenses/io.github.hillrush.HillRush/THIRD-PARTY-LICENSES.txt
+    sources:
+      - type: dir
+        path: files

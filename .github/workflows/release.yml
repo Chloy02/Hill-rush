@@ -47,6 +47,8 @@ jobs:
             dist/*.AppImage
             dist/*.deb
             dist/*.tar.gz
+            dist/*.rpm
+            dist/*.flatpak
             dist/*.zip
             dist/SHA256SUMS
 
@@ -58,4 +60,4 @@ jobs:
           gh release create "$GITHUB_REF_NAME" \
             --title "Hill Rush ${{ steps.ver.outputs.version }}" \
             --generate-notes \
-            dist/*.AppImage dist/*.deb dist/*.tar.gz dist/*.zip dist/SHA256SUMS
+            dist/*.AppImage dist/*.deb dist/*.tar.gz dist/*.rpm dist/*.flatpak dist/*.zip dist/SHA256SUMS

@@ -3,14 +3,18 @@
 #   dist/HillRush-<version>-x86_64.AppImage   runs anywhere, no install needed
 #   dist/hillrush_<version>_amd64.deb          Debian / Ubuntu / Mint / Pop!_OS
 #   dist/hillrush-<version>-linux-x86_64.tar.gz  any distro, with install.sh
+#   dist/hillrush-<version>-1.x86_64.rpm       Fedora / RHEL / AlmaLinux / openSUSE
+#   dist/HillRush-<version>-x86_64.flatpak     any distro with Flatpak
 # Compilation happens in a glibc 2.28 container (packaging/Dockerfile) so the
-# binary runs on old and new distros alike. Needs: docker, dpkg-deb, tar.
+# binary runs on old and new distros alike; every package holds that same binary.
+# Needs: docker (privileged containers for Flatpak), dpkg-deb, tar.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 version=$(sed -n 's/^ *VERSION \([0-9][0-9.]*\)$/\1/p' "$root/CMakeLists.txt" | head -1)
 id=io.github.hillrush.HillRush
 image=hillrush-build:1
+flatpak_image=ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
 stage="$root/build-release"
 dist="$root/dist"
 cache="$root/packaging/.cache"
@@ -122,6 +126,32 @@ install -Dm644 "$licenses" "$tardir/THIRD-PARTY-LICENSES.txt"
 install -Dm644 "$root/packaging/README-tarball.txt" "$tardir/README.txt"
 tar -C "$stage" --owner=0 --group=0 -czf "$dist/$tarname.tar.gz" "$tarname"
 
-(cd "$dist" && sha256sum "$appimage" "$deb" "$tarname.tar.gz" > SHA256SUMS)
+# --- .rpm ------------------------------------------------------------------------------
+rpm="hillrush-$version-1.x86_64.rpm"
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp \
+    -v "$root/packaging/linux":/linux:ro -v "$stage":/stage "$image" sh -c "
+        cp /stage/THIRD-PARTY-LICENSES.txt /stage/out/ &&
+        rpmbuild -bb --quiet --define '_topdir /tmp/rpm' --define 'hr_version $version' \
+            --define 'hr_stage /stage/out' --define 'hr_linux /linux' /linux/hillrush.spec &&
+        cp /tmp/rpm/RPMS/x86_64/$rpm /stage/"
+install -m644 "$stage/$rpm" "$dist/$rpm"
+
+# --- Flatpak ---------------------------------------------------------------------------
+# Flathub's builder image ships flatpak-builder and the runtime; bubblewrap needs --privileged.
+fp="$stage/flatpak"
+mkdir -p "$fp/files"
+cp "$root/packaging/linux/$id.yml" "$fp/"
+cp -r "$stage/out/hillrush" "$stage/out/icons" "$licenses" "$root/packaging/linux/$id.desktop" \
+    "$root/packaging/linux/$id.metainfo.xml" "$fp/files/"
+flatpak="HillRush-$version-x86_64.flatpak"
+docker run --rm --privileged -e HOST_IDS="$(id -u):$(id -g)" -v "$fp":/fp "$flatpak_image" bash -c "
+        set -e
+        trap 'chown -R \$HOST_IDS /fp' EXIT  # don't leave root-owned files behind
+        cd /fp
+        flatpak-builder --disable-rofiles-fuse --force-clean --repo=repo build $id.yml
+        flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo repo $flatpak $id"
+install -m644 "$fp/$flatpak" "$dist/$flatpak"
+
+(cd "$dist" && sha256sum "$appimage" "$deb" "$tarname.tar.gz" "$rpm" "$flatpak" > SHA256SUMS)
 echo "== done"
 ls -la "$dist"

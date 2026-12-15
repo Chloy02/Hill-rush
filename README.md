@@ -26,6 +26,8 @@ Or use one of the packages in `dist/`:
 |---|---|---|
 | `HillRush-1.2.0-x86_64.AppImage` | any distro | `chmod +x HillRush-*.AppImage && ./HillRush-*.AppImage` |
 | `hillrush_1.2.0_amd64.deb` | Debian, Ubuntu, Mint, Pop!_OS | `sudo apt install ./hillrush_1.2.0_amd64.deb`, then start *Hill Rush* from the menu |
+| `hillrush-1.2.0-1.x86_64.rpm` | Fedora, RHEL, AlmaLinux, Rocky, openSUSE | `sudo dnf install ./hillrush-1.2.0-1.x86_64.rpm` (openSUSE: `sudo zypper install ./hillrush-*.rpm`), then start *Hill Rush* from the menu |
+| `HillRush-1.2.0-x86_64.flatpak` | any distro with Flatpak | `flatpak install --user ./HillRush-1.2.0-x86_64.flatpak`, then `flatpak run io.github.hillrush.HillRush` (fetches its runtime from Flathub on first install) |
 | `hillrush-1.2.0-linux-x86_64.tar.gz` | any distro, no root | unpack, then `./hillrush` or `./install.sh` for a menu entry |
 | `HillRush-1.2.0-windows-x64.zip` | Windows 10 / 11 (64-bit) | unzip, double-click `HillRush.exe` (SmartScreen: *More info* → *Run anyway*, it isn't code-signed) |
 
@@ -135,7 +137,8 @@ If a room doesn't show up or you can't join:
   one-time reward.
 * Upgrades cost `level² × 1000` coins (more for some parts).
 
-Progress is saved to `~/.local/share/hillrush/save.txt` (or `$XDG_DATA_HOME/hillrush`),
+Progress is saved to `~/.local/share/hillrush/save.txt` (or `$XDG_DATA_HOME/hillrush`;
+the Flatpak keeps its own in `~/.var/app/io.github.hillrush.HillRush/data/hillrush`),
 and on Windows to `%APPDATA%\HillRush\save.txt`. Screenshots (F12) go to a
 `screenshots` folder next to the save.
 
@@ -156,14 +159,16 @@ cmake --build build -j
 ### Release packages (all platforms at once)
 
 ```sh
-./scripts/build-all.sh        # Linux AppImage/.deb/.tar.gz + Windows .zip, one SHA256SUMS
+./scripts/build-all.sh        # Linux AppImage/.deb/.rpm/.flatpak/.tar.gz + Windows .zip, one SHA256SUMS
 ./scripts/test-packages.sh    # install + run + render on 7 Linux distros (Docker)
 ./scripts/test-windows.sh     # run the Windows build's tests and a game session under Wine
 ./scripts/test-online.sh      # three players race online on this computer (needs Xvfb)
 ```
 
 * Linux builds happen inside an AlmaLinux 8 container (glibc 2.28) for maximum
-  compatibility, and the unit tests run there first.
+  compatibility, and the unit tests run there first. Every Linux package holds
+  that same binary; the Flatpak is assembled in Flathub's builder image on the
+  freedesktop 25.08 runtime (Docker needs `--privileged` for it).
 * The Windows build is cross-compiled with MinGW-w64 in an Ubuntu container
   into a single static `HillRush.exe` (only standard Windows DLLs needed).
 * Needs Docker, `dpkg-deb` and `tar` on the host.

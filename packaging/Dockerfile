@@ -5,7 +5,7 @@ FROM almalinux:8
 
 RUN dnf -y install \
         gcc-toolset-13-gcc gcc-toolset-13-gcc-c++ gcc-toolset-13-binutils \
-        cmake make file findutils \
+        cmake make file findutils rpm-build \
         libX11-devel libXrandr-devel libXinerama-devel libXcursor-devel \
         libXi-devel libXext-devel libXrender-devel mesa-libGL-devel \
     && dnf clean all

@@ -2,7 +2,8 @@
 # Smoke-tests the release packages in clean containers of several distros:
 # the binary must load, run the headless simulation, and render real frames
 # (OpenGL via Mesa's software renderer under Xvfb). Debian-family images also
-# install the .deb through apt to check its dependencies.
+# install the .deb through apt, and Fedora the .rpm through dnf, to check their
+# dependencies.
 set -uo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -11,6 +12,7 @@ version=$(sed -n 's/^ *VERSION \([0-9][0-9.]*\)$/\1/p' "$root/CMakeLists.txt" | 
 tarball="hillrush-$version-linux-x86_64.tar.gz"
 deb="hillrush_${version}_amd64.deb"
 appimage="HillRush-$version-x86_64.AppImage"
+rpm="hillrush-$version-1.x86_64.rpm"
 out="$root/build-release/smoke"
 mkdir -p "$out"
 
@@ -42,8 +44,9 @@ for image in "${images[@]}"; do
                    apt-get install -y -qq /dist/'"$deb"' >/dev/null && echo "deb installed: $(dpkg -s hillrush | grep Version)"'
             bin=/usr/games/hillrush ;;
         fedora:*)
-            setup='dnf -y -q install xorg-x11-server-Xvfb mesa-dri-drivers mesa-libGL libX11 libXrandr libXinerama libXcursor libXi xauth >/dev/null'
-            bin=/tmp/pkg/hillrush ;;
+            setup='dnf -y -q install xorg-x11-server-Xvfb mesa-dri-drivers xauth /dist/'"$rpm"' >/dev/null &&
+                   echo "rpm installed: $(rpm -q hillrush)"'
+            bin=/usr/bin/hillrush ;;
         archlinux:*)
             setup='pacman -Sy --noconfirm --quiet xorg-server-xvfb mesa libx11 libxrandr libxinerama libxcursor libxi xorg-xauth >/dev/null'
             bin=/tmp/pkg/hillrush ;;
