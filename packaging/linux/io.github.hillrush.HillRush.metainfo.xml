@@ -20,6 +20,7 @@ SPDX-License-Identifier: CC0-1.0
       <li>Eight vehicles, each with four upgradeable parts</li>
       <li>Real 2D physics with suspension, wheelies and air control</li>
       <li>Race a ghost of your best run, and a new Daily Challenge every day</li>
+      <li>Missions, achievements and two-player split-screen</li>
       <li>Online races with up to three friends on the same network</li>
       <li>Keyboard, mouse and gamepad controls</li>
     </ul>
@@ -34,6 +35,11 @@ SPDX-License-Identifier: CC0-1.0
     <binary>hillrush</binary>
   </provides>
   <releases>
+    <release version="1.4.0" date="2026-12-17">
+      <description>
+        <p>Missions and achievements, two-player split-screen (top and bottom, or side by side), a better balanced Moonlander, and Hill Rush is now free software under the GPL-3.0-or-later.</p>
+      </description>
+    </release>
     <release version="1.3.0" date="2026-12-15">
       <description>
         <p>Race a ghost of your best run, and a new Daily Challenge: one stage, vehicle and twist per day, the same for everyone.</p>

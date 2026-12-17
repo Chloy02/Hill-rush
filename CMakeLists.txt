@@ -4,7 +4,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 project(hillrush
-    VERSION 1.3.0
+    VERSION 1.4.0
     DESCRIPTION "Hill Rush - a physics hill-climb driving game"
     HOMEPAGE_URL "https://github.com/Chloy02/Hill-rush"
     LANGUAGES C CXX)
