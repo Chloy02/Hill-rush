@@ -8,6 +8,7 @@
 #include "sim/Bot.hpp"
 #include "sim/Daily.hpp"
 #include "sim/Ghost.hpp"
+#include "sim/Missions.hpp"
 #include "sim/Session.hpp"
 
 #include <cmath>
@@ -91,6 +92,9 @@ private:
     std::string ghostFile_;   // which file ghost_ came from
     Ghost recording_;         // this run, saved as the ghost if it beats the best
     std::vector<OtherCar> others_;  // reused every frame
+    unsigned freshMissions_ = 0;    // mission slots handed out this run (they count from the next)
+    int rewardCount_ = 0;           // missions and achievements finished this run
+    long long rewardCoins_ = 0;     // ...and what they paid
 };
 
 void PlayScreen::restart()
@@ -112,6 +116,9 @@ void PlayScreen::restart()
     resultsTimer_ = 0.0f;
     endDelay_ = 0.0f;
     recordBroken_ = false;
+    freshMissions_ = 0;
+    rewardCount_ = 0;
+    rewardCoins_ = 0;
     if (ghostPath() != ghostFile_) loadGhost();
     recording_ = Ghost{};
     recording_.vehicle = vehicle_.id;
@@ -191,6 +198,11 @@ void PlayScreen::bank()
     p.stats.totalDistance += r.distance;
     p.stats.totalCoins += r.totalCoins();
     p.stats.flips += r.flips();
+    for (const AchievementDef* a : claimAchievements(p)) {
+        rewardCount_++;
+        rewardCoins_ += a->reward;
+        LOG_INFO("Achievement: %s (+%d)", a->name, a->reward);
+    }
     app_.saveProgress();
     if (r.distance > previousBest) saveGhost(r.distance);
     final_ = r;
@@ -267,6 +279,15 @@ void PlayScreen::fixedUpdate()
     if (app_.options().autoplay) input_ = bot_.think(run_->session());
     run_->step(input_);
     recording_.record(run_->steps(), run_->session());
+    if (testDrive_) return;
+    // Missions are checked live, so the banner shows the moment one is done.
+    for (const Mission& m : completeMissions(app_.progress(), run_->session().result(), freshMissions_)) {
+        rewardCount_++;
+        rewardCoins_ += m.reward;
+        run_->hud().shout("MISSION COMPLETE  +" + formatThousands(m.reward), {150, 245, 110, 255}, 2.2f);
+        app_.audio().play(Sfx::LuckyFuel);
+        app_.saveProgress();
+    }
 }
 
 void PlayScreen::draw()
@@ -414,12 +435,16 @@ void PlayScreen::drawResults()
         std::snprintf(line, sizeof(line), "Level rewards  (x%d)", r.levelsReached);
         row(line, "+" + formatThousands(r.levelCoins), {150, 240, 130, 255});
     }
+    if (rewardCount_ > 0) {
+        std::snprintf(line, sizeof(line), "Missions & achievements  (x%d)", rewardCount_);
+        row(line, "+" + formatThousands(rewardCoins_), {150, 240, 130, 255});
+    }
     DrawLineEx({panel.x + ui.px(50), y + ui.px(4)}, {panel.x + panel.width - ui.px(50), y + ui.px(4)}, ui.px(3),
                {90, 100, 130, 255});
     y += ui.px(14);
     ui.text("TOTAL", {panel.x + ui.px(60), y}, ui.px(36), WHITE, Align::Left);
-    ui.text(("+" + formatThousands(r.totalCoins())).c_str(), {panel.x + panel.width - ui.px(60), y}, ui.px(36),
-            {255, 214, 60, 255}, Align::Right);
+    ui.text(("+" + formatThousands(r.totalCoins() + rewardCoins_)).c_str(), {panel.x + panel.width - ui.px(60), y},
+            ui.px(36), {255, 214, 60, 255}, Align::Right);
 
     if (resultsTimer_ < 0.4f) return;  // ignore inputs held over from driving
     ui.setDefaultFocus("retry");

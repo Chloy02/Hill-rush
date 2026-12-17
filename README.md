@@ -136,6 +136,10 @@ If a room doesn't show up or you can't join:
 * Every stage has level checkpoints (every 200 m on Countryside) that pay a
   one-time reward.
 * Upgrades cost `level² × 1000` coins (more for some parts).
+* **Missions** (title screen): three goals at a time, each done within one run
+  ("Do 3 flips in one run"). Finished ones pay coins and are replaced by a
+  harder one, which counts from your next run. **Achievements** are one-time
+  milestones (10 km driven, 100 flips, every vehicle unlocked...) that pay once.
 * **Ghost:** your best run on each stage, vehicle and difficulty comes back as a
   see-through car to race against (saved in a `ghosts` folder next to the save).
 * **Daily Challenge** (title screen): one stage, vehicle and twist per day

@@ -12,6 +12,7 @@ std::unique_ptr<Screen> makeStageSelectScreen(App& app);
 // `backToTitle`: where the Garage's BACK button goes (title or stage select).
 std::unique_ptr<Screen> makeGarageScreen(App& app, bool backToTitle = false);
 std::unique_ptr<Screen> makeSettingsScreen(App& app);
+std::unique_ptr<Screen> makeMissionsScreen(App& app);
 std::unique_ptr<Screen> makePlayScreen(App& app, const std::string& stageId, const std::string& vehicleId);
 // Today's daily challenge (same stage, vehicle and twist for everyone).
 std::unique_ptr<Screen> makeDailyPlayScreen(App& app);

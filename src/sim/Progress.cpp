@@ -115,6 +115,13 @@ void Progress::recordDistance(const std::string& stageId, const std::string& veh
     slot = std::max(slot, distance);
 }
 
+float Progress::bestEver() const
+{
+    float best = 0.0f;
+    for (const auto& [key, distance] : best_) best = std::max(best, distance);
+    return best;
+}
+
 bool Progress::spend(long long amount)
 {
     if (amount < 0 || coins < amount) return false;
@@ -152,6 +159,9 @@ std::string Progress::serialize() const
     out << "settings.difficulty=" << difficultyDef(settings.difficulty).key << "\n";
     if (!settings.playerName.empty()) out << "settings.name=" << settings.playerName << "\n";
     if (dailyDate_ != 0) out << "daily.date=" << dailyDate_ << "\ndaily.best=" << dailyBest_ << "\n";
+    out << "missions.slots=" << missions[0] << "," << missions[1] << "," << missions[2] << "\n";
+    out << "missions.next=" << nextMission << "\nmissions.done=" << missionsDone << "\n";
+    for (const std::string& id : achieved_) out << "achievement." << id << "=1\n";
     out << "stats.runs=" << stats.runs << "\n";
     out << "stats.distance=" << static_cast<long long>(stats.totalDistance) << "\n";
     out << "stats.coins=" << stats.totalCoins << "\n";
@@ -183,7 +193,18 @@ void Progress::deserialize(const std::string& text)
         else if (key == "settings.name") settings.playerName = value.substr(0, 32);
         else if (key == "daily.date") dailyDate_ = static_cast<int>(std::clamp(parseInt(value, 0), 0LL, 99991231LL));
         else if (key == "daily.best") dailyBest_ = std::max(0.0f, parseFloat(value, 0.0f));
-        else if (key == "stats.runs") stats.runs = static_cast<int>(parseInt(value, 0));
+        else if (key == "missions.slots") {
+            std::istringstream list(value);
+            std::string item;
+            for (int& m : missions) {
+                if (!std::getline(list, item, ',')) break;
+                m = static_cast<int>(std::clamp(parseInt(item, m), 0LL, 1000000LL));
+            }
+        } else if (key == "missions.next") nextMission = static_cast<int>(std::clamp(parseInt(value, 3), 0LL, 1000000LL));
+        else if (key == "missions.done") missionsDone = static_cast<int>(std::clamp(parseInt(value, 0), 0LL, 1000000LL));
+        else if (key.rfind("achievement.", 0) == 0) {
+            if (parseBool(value)) achieved_.insert(key.substr(12));
+        } else if (key == "stats.runs") stats.runs = static_cast<int>(parseInt(value, 0));
         else if (key == "stats.distance") stats.totalDistance = static_cast<double>(parseInt(value, 0));
         else if (key == "stats.coins") stats.totalCoins = parseInt(value, 0);
         else if (key == "stats.flips") stats.flips = static_cast<int>(parseInt(value, 0));
@@ -208,6 +229,8 @@ void Progress::deserialize(const std::string& text)
             }
         }
     }
+    // A new mission must never repeat a serial already in a slot.
+    nextMission = std::max({nextMission, missions[0] + 1, missions[1] + 1, missions[2] + 1});
     if (!findStage(selectedStage) || !stageUnlocked(selectedStage)) selectedStage = "countryside";
     if (!findVehicle(selectedVehicle) || !vehicleUnlocked(selectedVehicle)) selectedVehicle = "jeep";
 }

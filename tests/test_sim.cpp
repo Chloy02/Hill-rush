@@ -6,6 +6,7 @@
 #include "sim/Daily.hpp"
 #include "sim/Defs.hpp"
 #include "sim/Ghost.hpp"
+#include "sim/Missions.hpp"
 #include "sim/Pickups.hpp"
 #include "sim/Pose.hpp"
 #include "sim/Progress.hpp"
@@ -782,4 +783,28 @@ TEST("the daily challenge is the same for everyone on a day and its best is save
     loaded.deserialize(p.serialize());
     CHECK(loaded.dailyBest(20261215) == 300.0f);
     CHECK(loaded.dailyBest(20261216) == 0.0f);  // a new day starts from scratch
+}
+
+TEST("missions pay once and are replaced; achievements pay once; both are saved")
+{
+    Progress p;
+    CHECK(makeMission(p.missions[1]).kind == MissionKind::Flips);
+    RunResult r;
+    r.backFlips = 9;  // enough for the flips mission, nothing else
+    unsigned fresh = 0;
+    const auto done = completeMissions(p, r, fresh);
+    CHECK(done.size() == 1 && p.coins == done[0].reward && p.missionsDone == 1);
+    CHECK(fresh == 2u && p.missions[1] == 3);
+    // The replacement is a different kind and waits for the next run.
+    CHECK(makeMission(p.missions[1]).kind != makeMission(p.missions[0]).kind);
+    CHECK(completeMissions(p, r, fresh).empty());
+
+    p.stats.runs = 1;
+    CHECK(claimAchievements(p).size() == 1 && p.achieved("first_run"));
+    CHECK(claimAchievements(p).empty());
+
+    Progress loaded;
+    loaded.deserialize(p.serialize());
+    CHECK(loaded.missions == p.missions && loaded.nextMission == p.nextMission && loaded.missionsDone == 1);
+    CHECK(loaded.achieved("first_run") && !loaded.achieved("regular"));
 }

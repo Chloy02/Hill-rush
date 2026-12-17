@@ -76,15 +76,19 @@ public:
             app_.showOnlineMenu();
             return;
         }
-        if (ui.button("garage", ui.centered(-205, 228, 190, 60), "GARAGE", ButtonKind::Normal)) {
+        if (ui.button("garage", ui.centered(-234, 228, 148, 60), "GARAGE", ButtonKind::Normal, true, 26)) {
             app_.showGarage(true);
             return;
         }
-        if (ui.button("settings", ui.centered(0, 228, 190, 60), "SETTINGS", ButtonKind::Normal)) {
+        if (ui.button("missions", ui.centered(-78, 228, 148, 60), "MISSIONS", ButtonKind::Normal, true, 26)) {
+            app_.switchTo(makeMissionsScreen(app_));
+            return;
+        }
+        if (ui.button("settings", ui.centered(78, 228, 148, 60), "SETTINGS", ButtonKind::Normal, true, 26)) {
             app_.showSettings();
             return;
         }
-        if (ui.button("quit", ui.centered(205, 228, 190, 60), "QUIT", ButtonKind::Back)) app_.quit();
+        if (ui.button("quit", ui.centered(234, 228, 148, 60), "QUIT", ButtonKind::Back, true, 26)) app_.quit();
 
         drawCoinBalance(app_);
         ui.text("Gas: Right / D      Brake: Left / A      Space: Boost/Thrust      Pause: Esc",

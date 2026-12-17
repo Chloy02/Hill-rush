@@ -1,5 +1,7 @@
 #pragma once
 
+#include "core/Format.hpp"
+
 #include "game/Assets.hpp"
 #include "game/Ui.hpp"
 #include "sim/Session.hpp"
@@ -61,8 +63,6 @@ private:
     float time_ = 0.0f;
 };
 
-// "12,345"
-std::string formatThousands(long long value);
 
 // Badge colour for a difficulty: green, orange, red.
 Color difficultyColor(Difficulty d);

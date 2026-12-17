@@ -2,7 +2,9 @@
 
 #include "sim/Defs.hpp"
 
+#include <array>
 #include <map>
+#include <set>
 #include <string>
 
 namespace hr {
@@ -77,6 +79,19 @@ public:
         if (distance > dailyBest_) dailyBest_ = distance;
     }
 
+    bool playedDaily() const { return dailyDate_ != 0; }
+    // Longest single run on any stage, vehicle and difficulty.
+    float bestEver() const;
+
+    // Missions (see Missions.hpp): serials of the three active ones, the next
+    // serial to hand out, and how many have been finished.
+    std::array<int, 3> missions{0, 1, 2};
+    int nextMission = 3;
+    int missionsDone = 0;
+
+    bool achieved(const std::string& id) const { return achieved_.count(id) > 0; }
+    void setAchieved(const std::string& id) { achieved_.insert(id); }
+
     // Spends coins if affordable. Returns false (and changes nothing) otherwise.
     bool spend(long long amount);
 
@@ -86,6 +101,7 @@ private:
     std::map<std::string, UpgradeLevels> upgrades_;
     std::map<std::string, float> best_;  // key: stage|vehicle (Easy) or stage|vehicle|<difficulty>
     std::map<std::string, int> levels_;  // key: stage (Easy) or stage@<difficulty>
+    std::set<std::string> achieved_;     // achievement ids already paid
     int dailyDate_ = 0;                  // YYYYMMDD of dailyBest_
     float dailyBest_ = 0.0f;
 };
