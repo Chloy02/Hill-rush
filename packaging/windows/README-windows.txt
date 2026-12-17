@@ -25,3 +25,11 @@ Your progress is saved in %APPDATA%\HillRush\save.txt
 (paste %APPDATA%\HillRush into the Explorer address bar to open it).
 
 Requirements: 64-bit Windows 10 or 11 with OpenGL 3.3 graphics drivers.
+
+Hill Rush is free software under the GNU General Public License, version 3
+or later: see COPYING. It also contains third-party code and a font under
+their own licences, listed in THIRD-PARTY-LICENSES.txt; every licence text
+is in the LICENSES folder.
+
+SPDX-FileCopyrightText: 2026 Hill Rush contributors
+SPDX-License-Identifier: CC-BY-SA-4.0

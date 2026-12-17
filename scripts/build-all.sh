@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Hill Rush contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Rebuilds every release package together so they never drift apart:
 #   Linux:   AppImage, .deb, .tar.gz   (scripts/build-release.sh)
 #   Windows: portable .zip with HillRush.exe (scripts/build-windows.sh)

@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Hill Rush contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Plays a real three-player online race on this computer: three copies of the
 # game, each on its own virtual display (Xvfb), all driven by the autopilot.
 #   ANNA hosts (jeep), BEN joins by address (dirt bike),

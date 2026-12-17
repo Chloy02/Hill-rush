@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Hill Rush contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 # Cross-compiler for 64-bit Windows builds (MinGW-w64, posix threads).
 FROM ubuntu:24.04
 RUN apt-get update \

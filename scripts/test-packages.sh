@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Hill Rush contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Smoke-tests the release packages in clean containers of several distros:
 # the binary must load, run the headless simulation, and render real frames
 # (OpenGL via Mesa's software renderer under Xvfb). Debian-family images also

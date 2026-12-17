@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Hill Rush contributors
+# SPDX-License-Identifier: CC0-1.0
+
 name: Release
 
 # Push a tag like v1.2.1 and this builds every package, tests it, and
@@ -49,6 +52,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # The licence manifest every package ships is generated with the pinned reuse.
+      - name: Install the pinned reuse
+        run: python3 -m venv .tools/venv && .tools/venv/bin/pip install --quiet reuse==6.2.0
+
       # Compiles and runs the unit tests in an AlmaLinux 8 container, then
       # packages that one binary as AppImage, .deb, .rpm, Flatpak and .tar.gz.
       - name: Build Linux packages
@@ -93,6 +100,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+
+      - name: Install the pinned reuse
+        run: python3 -m venv .tools/venv && .tools/venv/bin/pip install --quiet reuse==6.2.0
 
       - name: Build the Windows package (MinGW cross-compile)
         run: ./scripts/build-windows.sh

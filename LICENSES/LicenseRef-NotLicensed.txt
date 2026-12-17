@@ -1,0 +1,4 @@
+These files are kept in the repository for reference only. They are not
+licensed under the project's licences (GPL-3.0-or-later, CC-BY-SA-4.0 or
+CC0-1.0), and no licence to copy, modify or distribute them is granted. They are
+not part of the game or of any release package.

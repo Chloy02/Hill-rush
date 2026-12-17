@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Hill Rush contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 #pragma once
 
 // Private to src/net: ENet's headers pull in <winsock2.h>/<windows.h> on

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Hill Rush contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 #include "sim/Terrain.hpp"
 
 #include "core/Math.hpp"

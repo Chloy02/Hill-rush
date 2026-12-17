@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 Hill Rush contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Installs Hill Rush for the current user (no root needed):
 #   ~/.local/bin/hillrush, a menu entry and icons.
 set -eu

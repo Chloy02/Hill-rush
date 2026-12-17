@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Hill Rush contributors
+# SPDX-License-Identifier: CC0-1.0
+
 # Flatpak manifest. scripts/build-release.sh copies it next to a files/ folder
 # holding the binary it already built and tested, plus icons and licences.
 id: io.github.hillrush.HillRush
@@ -20,6 +23,8 @@ modules:
       - install -Dm644 io.github.hillrush.HillRush.metainfo.xml /app/share/metainfo/io.github.hillrush.HillRush.metainfo.xml
       - for size in 32 48 64 128 256 512; do install -Dm644 icons/$size.png /app/share/icons/hicolor/${size}x${size}/apps/io.github.hillrush.HillRush.png; done
       - install -Dm644 THIRD-PARTY-LICENSES.txt /app/share/licenses/io.github.hillrush.HillRush/THIRD-PARTY-LICENSES.txt
+      - install -Dm644 COPYING /app/share/licenses/io.github.hillrush.HillRush/COPYING
+      - install -Dm644 -t /app/share/licenses/io.github.hillrush.HillRush/LICENSES LICENSES/*.txt
     sources:
       - type: dir
         path: files

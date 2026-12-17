@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Hill Rush contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 # Generates a C++ source file that embeds binary files as byte arrays.
 # Usage: cmake -DOUT=<file.cpp> -DFILES=<f1;f2> -DNAMES=<n1;n2> -P EmbedFiles.cmake
 # The generated file defines hr::embedded::find(name) (declared in core/Embedded.hpp).

@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 Hill Rush contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Removes a user-level install made by install.sh. Your save game is kept.
 set -eu
 ID=io.github.hillrush.HillRush

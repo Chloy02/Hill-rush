@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Hill Rush contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Cross-compiles the Windows build in a container and writes
 # dist/HillRush-<version>-windows-x64.zip (a single self-contained HillRush.exe).
 set -euo pipefail
@@ -28,22 +30,27 @@ docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp \
         x86_64-w64-mingw32-objdump -p /out/$name/HillRush.exe | grep 'DLL Name' | sort
     "
 
-{
-    echo "Hill Rush bundles the following third-party software."
-    echo
-    echo "=== raylib (zlib/libpng license) ==="; cat "$root/third_party/raylib/LICENSE"; echo
-    echo "=== Box2D (MIT license) ==="; cat "$root/third_party/box2d/LICENSE"; echo
-    echo "=== ENet (MIT license) ==="; cat "$root/third_party/enet/LICENSE"; echo
-    echo "=== Lilita One font (SIL Open Font License 1.1) ==="; cat "$root/assets/fonts/OFL.txt"
-} | sed 's/$/\r/' > "$stage/out/$name/THIRD-PARTY-LICENSES.txt"
-sed 's/$/\r/' "$root/packaging/windows/README-windows.txt" > "$stage/out/$name/README.txt"
+# Licences: COPYING, LICENSES/, the third-party manifest and the MinGW-w64 runtime's
+# notices (the exe links it statically); the build stops if any is missing.
+out="$stage/out/$name"
+"$root/scripts/make-licence-manifest.sh" | sed 's/$/\r/' > "$out/THIRD-PARTY-LICENSES.txt"
+sed 's/$/\r/' "$root/COPYING" > "$out/COPYING"
+mkdir -p "$out/LICENSES"
+for f in "$root"/LICENSES/*.txt; do sed 's/$/\r/' "$f" > "$out/LICENSES/$(basename "$f")"; done
+docker run --rm --network none "$image" cat /usr/share/doc/mingw-w64-x86-64-dev/copyright |
+    sed 's/$/\r/' > "$out/mingw-w64-runtime-copyright.txt"
+for f in COPYING LICENSES/GPL-3.0-or-later.txt THIRD-PARTY-LICENSES.txt mingw-w64-runtime-copyright.txt; do
+    [ -s "$out/$f" ] || { echo "error: the Windows package lacks $f; every package must ship the licences" >&2; exit 1; }
+done
+sed 's/$/\r/' "$root/packaging/windows/README-windows.txt" > "$out/README.txt"
 
 rm -f "$dist/$name.zip"
 (cd "$stage/out" && python3 -c "
 import sys, zipfile, os
 with zipfile.ZipFile(sys.argv[1], 'w', zipfile.ZIP_DEFLATED) as z:
-    for f in sorted(os.listdir(sys.argv[2])):
-        z.write(os.path.join(sys.argv[2], f), arcname=os.path.join(sys.argv[2], f))
+    for top, _, files in sorted(os.walk(sys.argv[2])):
+        for f in sorted(files):
+            z.write(os.path.join(top, f), arcname=os.path.join(top, f))
 " "$dist/$name.zip" "$name")
 echo "== done"
 ls -la "$dist/$name.zip" "$stage/out/$name"

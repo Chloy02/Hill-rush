@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Hill Rush contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Smoke-tests the Windows build under Wine with a virtual display: runs the
 # unit tests as a Windows program, then plays a few seconds and screenshots it.
 set -uo pipefail

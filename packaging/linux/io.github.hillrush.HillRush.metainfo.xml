@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Hill Rush contributors
+SPDX-License-Identifier: CC0-1.0
+-->
 <component type="desktop-application">
   <id>io.github.hillrush.HillRush</id>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>LicenseRef-proprietary</project_license>
+  <project_license>GPL-3.0-or-later</project_license>
   <name>Hill Rush</name>
   <summary>Physics-based hill climb driving game</summary>
   <description>

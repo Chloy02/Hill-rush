@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Hill Rush contributors
+SPDX-License-Identifier: CC-BY-SA-4.0
+-->
+
 # Hill Rush
 
 A physics hill-climb driving game for Linux and Windows, in the spirit of *Hill Climb Racing*.
@@ -228,6 +233,21 @@ docs/        design notes
 ```
 
 See [docs/DESIGN.md](docs/DESIGN.md) for architecture and tuning notes.
+
+## Licence
+
+Hill Rush is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License, version 3 or later ([COPYING](COPYING)).
+Documentation is under CC-BY-SA-4.0 and trivial configuration files under
+CC0-1.0. The project follows the [REUSE](https://reuse.software/) specification:
+every file states its licence, and `REUSE.toml` covers the rest. Third-party
+code and the font keep their own licences ([third_party/README.md](third_party/README.md));
+every release package ships `COPYING`, `LICENSES/` and `THIRD-PARTY-LICENSES.txt`.
+
+To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md) (commits are signed off
+under the Developer Certificate of Origin) and the
+[Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately, as
+[SECURITY.md](SECURITY.md) describes.
 
 ## Credits
 

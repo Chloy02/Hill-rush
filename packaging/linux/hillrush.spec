@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Hill Rush contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 # RPM for Fedora, RHEL/AlmaLinux/Rocky, openSUSE. Packages the binary that
 # scripts/build-release.sh already built and tested; it passes in
 #   hr_version  the game version
@@ -7,7 +10,7 @@ Name:           hillrush
 Version:        %{hr_version}
 Release:        1
 Summary:        Physics-based hill climb driving game
-License:        LicenseRef-proprietary
+License:        GPL-3.0-or-later
 URL:            https://github.com/Chloy02/Hill-rush
 ExclusiveArch:  x86_64
 
@@ -38,7 +41,10 @@ install -Dm644 %{hr_linux}/io.github.hillrush.HillRush.metainfo.xml %{buildroot}
 for size in 32 48 64 128 256 512; do
     install -Dm644 %{hr_stage}/icons/$size.png %{buildroot}%{_datadir}/icons/hicolor/${size}x${size}/apps/io.github.hillrush.HillRush.png
 done
+install -Dm644 %{hr_stage}/COPYING %{buildroot}%{_datadir}/licenses/hillrush/COPYING
 install -Dm644 %{hr_stage}/THIRD-PARTY-LICENSES.txt %{buildroot}%{_datadir}/licenses/hillrush/THIRD-PARTY-LICENSES.txt
+install -d %{buildroot}%{_datadir}/licenses/hillrush/LICENSES
+install -m644 %{hr_stage}/LICENSES/*.txt %{buildroot}%{_datadir}/licenses/hillrush/LICENSES/
 
 %files
 %{_bindir}/hillrush

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Hill Rush contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Kept apart from the rest of the game: <windows.h> clashes with raylib names.
 #include "game/Platform.hpp"
 

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Hill Rush contributors
+# SPDX-License-Identifier: CC0-1.0
+
 name: CI
 
 on:
@@ -5,7 +8,22 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
+  # Every file must state its copyright and licence (REUSE 3.3; CONTRIBUTING.md).
+  reuse:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the pinned reuse
+        run: python3 -m venv .tools/venv && .tools/venv/bin/pip install --quiet reuse==6.2.0
+
+      - name: Licensing (REUSE)
+        run: ./scripts/check-reuse.sh
+
   build-and-test:
     runs-on: ubuntu-24.04
     steps:

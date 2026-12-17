@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Hill Rush contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 #pragma once
 
 #include "sim/Pose.hpp"

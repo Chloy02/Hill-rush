@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Hill Rush contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 # Cross-compile for 64-bit Windows with MinGW-w64 (posix thread model, so
 # std::mutex and std::thread work).
 set(CMAKE_SYSTEM_NAME Windows)

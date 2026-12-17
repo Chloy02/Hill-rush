@@ -1,9 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Hill Rush contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 cmake_minimum_required(VERSION 3.22)
 
 project(hillrush
     VERSION 1.3.0
     DESCRIPTION "Hill Rush - a physics hill-climb driving game"
-    HOMEPAGE_URL "https://example.invalid/hillrush"
+    HOMEPAGE_URL "https://github.com/Chloy02/Hill-rush"
     LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)

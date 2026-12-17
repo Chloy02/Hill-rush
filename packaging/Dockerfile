@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Hill Rush contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 # Build environment for portable Linux binaries.
 # AlmaLinux 8 has glibc 2.28, so binaries built here run on Ubuntu 20.04+,
 # Debian 10+, Fedora, Arch, openSUSE and other current desktop distros.

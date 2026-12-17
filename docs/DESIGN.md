@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Hill Rush contributors
+SPDX-License-Identifier: CC-BY-SA-4.0
+-->
+
 # Hill Rush — design notes
 
 ## Goals

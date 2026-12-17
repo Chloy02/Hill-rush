@@ -19,3 +19,11 @@ Controls
 
 Your progress is saved in ~/.local/share/hillrush/save.txt.
 Run ./hillrush --help for command line options.
+
+Hill Rush is free software under the GNU General Public License, version 3
+or later: see COPYING. It also contains third-party code and a font under
+their own licences, listed in THIRD-PARTY-LICENSES.txt; every licence text
+is in the LICENSES folder.
+
+SPDX-FileCopyrightText: 2026 Hill Rush contributors
+SPDX-License-Identifier: CC-BY-SA-4.0

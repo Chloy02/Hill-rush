@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Hill Rush contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Runs inside the packaging/Dockerfile image. Builds, tests and stages the game.
 #   /src  - project sources (read-only)
 #   /out  - staging directory on the host

@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Hill Rush contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Build (if needed) and start the game - the "npm run dev" of this project.
 #   ./run.sh                    play
 #   ./run.sh --play desert:bike any game option works (see ./run.sh --help)
