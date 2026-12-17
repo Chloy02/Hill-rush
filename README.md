@@ -69,8 +69,9 @@ vehicle handling never changes.
 
 ### Two players on one computer
 
-Title screen → **2 PLAYERS**: pick the stage, both cars and the race length,
-then race split-screen. P1 drives with `A` / `D` (`W` = boost) or the first
+Title screen → **2 PLAYERS**: pick the stage, both cars, the race length and
+the screen layout (**top / bottom** or **side by side**, remembered), then race
+split-screen. P1 drives with `A` / `D` (`W` = boost) or the first
 gamepad, P2 with the arrow keys (`Up` = boost) or the second gamepad. Both use
 this save's upgrades; party races don't bank coins or records.
 

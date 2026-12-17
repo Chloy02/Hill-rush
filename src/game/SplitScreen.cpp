@@ -15,11 +15,13 @@ namespace hr {
 namespace {
 
 // Two players on one computer: each drives in their own physics world (like
-// an online race) and sees the other's car; the window is split top/bottom.
+// an online race) and sees the other's car; the window is split top/bottom or
+// side by side (Settings::splitSideBySide).
 constexpr float kCountdown = 3.0f;
 constexpr float kFinishGrace = 30.0f;  // like online races
 constexpr int kNoLevels = 1 << 20;     // party races pay no level rewards
-constexpr float kBarHeight = 50.0f;    // logical px: the race bar between the halves
+constexpr float kBarHeight = 50.0f;    // logical px: the race bar (between the halves, or along the bottom)
+constexpr float kDivider = 6.0f;       // logical px between side-by-side halves
 const std::array<int, 5> kGoals{500, 1000, 2000, 5000, 0};
 const Color kInk{36, 26, 34, 255};
 
@@ -49,8 +51,9 @@ const char* playerName(int i) { return i == 0 ? "P1" : "P2"; }
 
 class SplitRaceScreen : public Screen {
 public:
-    SplitRaceScreen(App& app, const StageDef& stage, const VehicleDef& car1, const VehicleDef& car2, int goal)
-        : Screen(app), stage_(stage), cars_{&car1, &car2}, goal_(goal)
+    SplitRaceScreen(App& app, const StageDef& stage, const VehicleDef& car1, const VehicleDef& car2, int goal,
+                    bool sideBySide)
+        : Screen(app), stage_(stage), cars_{&car1, &car2}, goal_(goal), side_(sideBySide)
     {
         start();
         app_.audio().setMusicDuck(0.45f);
@@ -85,6 +88,7 @@ private:
     bool ahead(int a, int b) const;
     int placeOf(int i) const { return ahead(1 - i, i) ? 2 : 1; }
     Rectangle viewOf(int i) const;
+    Rectangle barRect() const;
     void drawTag(int i);
     void drawPlayerHud(int i);
     void drawBar();
@@ -94,6 +98,7 @@ private:
     const StageDef& stage_;
     std::array<const VehicleDef*, 2> cars_;
     int goal_;
+    bool side_;  // side by side instead of top/bottom
     std::array<Racer, 2> racers_;
     std::array<InputState, 2> input_{};
     std::vector<OtherCar> others_;  // reused every frame
@@ -141,8 +146,20 @@ bool SplitRaceScreen::ahead(int a, int b) const
 Rectangle SplitRaceScreen::viewOf(int i) const
 {
     const Ui& ui = app_.ui();
-    const float half = (ui.height() - ui.px(kBarHeight)) * 0.5f;
-    return {0.0f, i == 0 ? 0.0f : half + ui.px(kBarHeight), ui.width(), half};
+    const float bar = ui.px(kBarHeight);
+    if (side_) {
+        const float half = (ui.width() - ui.px(kDivider)) * 0.5f;
+        return {i == 0 ? 0.0f : half + ui.px(kDivider), 0.0f, half, ui.height() - bar};
+    }
+    const float half = (ui.height() - bar) * 0.5f;
+    return {0.0f, i == 0 ? 0.0f : half + bar, ui.width(), half};
+}
+
+Rectangle SplitRaceScreen::barRect() const
+{
+    const Ui& ui = app_.ui();
+    const float bar = ui.px(kBarHeight);
+    return {0.0f, side_ ? ui.height() - bar : viewOf(0).height, ui.width(), bar};
 }
 
 void SplitRaceScreen::update(float dt)
@@ -224,6 +241,11 @@ void SplitRaceScreen::draw()
         drawPlayerHud(i);
     }
     drawBar();
+    if (side_) {
+        const Rectangle left = viewOf(0);
+        DrawRectangle(static_cast<int>(left.width), 0, static_cast<int>(viewOf(1).x - left.width) + 1,
+                      static_cast<int>(left.height), kInk);
+    }
 
     Ui& ui = app_.ui();
     if (countdown_ > 0.0f || raceTime_ < 0.8f) {
@@ -265,7 +287,8 @@ void SplitRaceScreen::drawPlayerHud(int i)
     outlinedPill(ui, pill, color);
     ui.text(playerName(i), {pill.x + pill.width * 0.5f, pill.y + ui.px(5)}, ui.px(34), WHITE, Align::Center);
 
-    const Rectangle tank{pill.x + pill.width + ui.px(16), v.y + ui.px(16), ui.px(190), ui.px(16)};
+    const Rectangle tank{pill.x + pill.width + ui.px(16), v.y + ui.px(16), std::fmin(ui.px(190), v.width * 0.22f),
+                         ui.px(16)};
     DrawRectangleRounded({tank.x - ui.px(3), tank.y - ui.px(3), tank.width + ui.px(6), tank.height + ui.px(6)}, 0.6f, 6,
                          kInk);
     const float fuel = clampf(s.fuel(), 0.0f, 1.0f);
@@ -306,8 +329,9 @@ void SplitRaceScreen::drawPlayerHud(int i)
 void SplitRaceScreen::drawBar()
 {
     Ui& ui = app_.ui();
-    const float y = viewOf(0).height;
-    const float h = ui.px(kBarHeight);
+    const Rectangle bar = barRect();
+    const float y = bar.y;
+    const float h = bar.height;
     DrawRectangle(0, static_cast<int>(y), static_cast<int>(ui.width()) + 1, static_cast<int>(h) + 1, {32, 36, 52, 255});
     DrawRectangle(0, static_cast<int>(y), static_cast<int>(ui.width()) + 1, static_cast<int>(ui.px(3)), kInk);
     DrawRectangle(0, static_cast<int>(y + h - ui.px(3)), static_cast<int>(ui.width()) + 1, static_cast<int>(ui.px(3)),
@@ -446,20 +470,26 @@ public:
                     WHITE, Align::Center);
         };
         const int carCount = static_cast<int>(cars_.size());
-        chooser("stage", -150, "Stage", WHITE, stage_, static_cast<int>(stages_.size()), stages_[static_cast<size_t>(stage_)]->name);
-        chooser("p1", -70, "P1 drives", playerColor(0), car_[0], carCount, cars_[static_cast<size_t>(car_[0])]->name);
-        chooser("p2", 10, "P2 drives", playerColor(1), car_[1], carCount, cars_[static_cast<size_t>(car_[1])]->name);
-        chooser("goal", 90, "Race", WHITE, goal_, static_cast<int>(kGoals.size()), goalText(kGoals[static_cast<size_t>(goal_)]));
+        Settings& settings = app_.progress().settings;
+        int layout = settings.splitSideBySide ? 1 : 0;
+        chooser("stage", -170, "Stage", WHITE, stage_, static_cast<int>(stages_.size()), stages_[static_cast<size_t>(stage_)]->name);
+        chooser("p1", -100, "P1 drives", playerColor(0), car_[0], carCount, cars_[static_cast<size_t>(car_[0])]->name);
+        chooser("p2", -30, "P2 drives", playerColor(1), car_[1], carCount, cars_[static_cast<size_t>(car_[1])]->name);
+        chooser("goal", 40, "Race", WHITE, goal_, static_cast<int>(kGoals.size()), goalText(kGoals[static_cast<size_t>(goal_)]));
+        chooser("layout", 110, "Screen", WHITE, layout, 2, layout == 1 ? "SIDE BY SIDE" : "TOP / BOTTOM");
+        settings.splitSideBySide = layout == 1;  // saved when the race starts
 
         ui.text("P1: A / D / W  or gamepad 1        P2: arrow keys  or gamepad 2",
-                {ui.width() * 0.5f, ui.height() * 0.5f + ui.px(150)}, ui.px(22), {170, 180, 205, 255}, Align::Center);
+                {ui.width() * 0.5f, ui.height() * 0.5f + ui.px(168)}, ui.px(22), {170, 180, 205, 255}, Align::Center);
 
         ui.setDefaultFocus("start");
         if (ui.button("start", ui.centered(150, 300, 280, 70), "START", ButtonKind::Go)) {
+            app_.saveProgress();
             app_.switchTo(std::make_unique<SplitRaceScreen>(app_, *stages_[static_cast<size_t>(stage_)],
                                                             *cars_[static_cast<size_t>(car_[0])],
                                                             *cars_[static_cast<size_t>(car_[1])],
-                                                            kGoals[static_cast<size_t>(goal_)]));
+                                                            kGoals[static_cast<size_t>(goal_)],
+                                                            settings.splitSideBySide));
             return;
         }
         if (ui.button("back", ui.centered(-150, 300, 220, 70), "BACK", ButtonKind::Back)) app_.showTitle();
@@ -487,7 +517,7 @@ std::unique_ptr<Screen> makeTwoPlayerRaceScreen(App& app, const std::string& sta
     if (!stage) stage = &stages().front();
     if (!a) a = &vehicles().front();
     if (!b) b = a;
-    return std::make_unique<SplitRaceScreen>(app, *stage, *a, *b, 1000);
+    return std::make_unique<SplitRaceScreen>(app, *stage, *a, *b, 1000, app.progress().settings.splitSideBySide);
 }
 
 } // namespace hr

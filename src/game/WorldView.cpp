@@ -21,6 +21,9 @@ const Color kInk{36, 26, 34, 255};
 Rectangle g_view{};
 float screenW() { return g_view.width > 0.0f ? g_view.width : static_cast<float>(GetScreenWidth()); }
 float screenH() { return g_view.height > 0.0f ? g_view.height : static_cast<float>(GetScreenHeight()); }
+// What kVisibleMetres spans: the height, unless the view is narrow (a side-by-side
+// split), where it zooms out so the road ahead stays in sight. Wide views are unchanged.
+float viewSpan() { return std::fmin(screenH(), screenW() * 0.8f); }
 
 // Draws a car see-through as one layer: into an offscreen texture first, so
 // its overlapping parts don't show through each other. Call inside BeginMode2D(cam).
@@ -229,7 +232,7 @@ void WorldView::reset(const StageDef& stage, b2Vec2 focus)
     stage_ = &stage;
     centre_ = {focus.x + 3.0f, focus.y + 1.5f};
     zoom_ = 1.0f;
-    ppm_ = screenH() / kVisibleMetres;
+    ppm_ = viewSpan() / kVisibleMetres;
     shakeTime_ = 0.0f;
     hillNoise_[0] = Noise1D(stage.seed * 7 + 1);
     hillNoise_[1] = Noise1D(stage.seed * 13 + 5);
@@ -251,7 +254,7 @@ void WorldView::update(float dt, b2Vec2 focus, b2Vec2 velocity)
 
     const float targetZoom = lerpf(1.0f, 0.74f, smoothstep(6.0f, 26.0f, speed));
     zoom_ = approach(zoom_, targetZoom, 1.4f, dt);
-    ppm_ = screenH() / kVisibleMetres * zoom_;
+    ppm_ = viewSpan() / kVisibleMetres * zoom_;
 
     if (shakeTime_ > 0.0f) {
         shakeTime_ -= dt;

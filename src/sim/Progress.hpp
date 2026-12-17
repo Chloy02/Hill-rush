@@ -16,6 +16,7 @@ struct Settings {
     bool fullscreen = false;
     bool showFps = false;
     bool showGhost = true;  // race your best run as a see-through car
+    bool splitSideBySide = false;  // 2 players: left/right instead of top/bottom
     Difficulty difficulty = Difficulty::Easy;
     std::string playerName;  // online races; empty = not chosen yet
 };

@@ -156,6 +156,7 @@ std::string Progress::serialize() const
     out << "settings.fullscreen=" << (settings.fullscreen ? 1 : 0) << "\n";
     out << "settings.showfps=" << (settings.showFps ? 1 : 0) << "\n";
     out << "settings.ghost=" << (settings.showGhost ? 1 : 0) << "\n";
+    out << "settings.split=" << (settings.splitSideBySide ? "side" : "stacked") << "\n";
     out << "settings.difficulty=" << difficultyDef(settings.difficulty).key << "\n";
     if (!settings.playerName.empty()) out << "settings.name=" << settings.playerName << "\n";
     if (dailyDate_ != 0) out << "daily.date=" << dailyDate_ << "\ndaily.best=" << dailyBest_ << "\n";
@@ -189,6 +190,7 @@ void Progress::deserialize(const std::string& text)
         else if (key == "settings.fullscreen") settings.fullscreen = parseBool(value);
         else if (key == "settings.showfps") settings.showFps = parseBool(value);
         else if (key == "settings.ghost") settings.showGhost = parseBool(value);
+        else if (key == "settings.split") settings.splitSideBySide = value == "side";
         else if (key == "settings.difficulty") settings.difficulty = difficultyFromKey(value);
         else if (key == "settings.name") settings.playerName = value.substr(0, 32);
         else if (key == "daily.date") dailyDate_ = static_cast<int>(std::clamp(parseInt(value, 0), 0LL, 99991231LL));
