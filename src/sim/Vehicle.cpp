@@ -219,8 +219,12 @@ void Vehicle::applyControls(float gas, float brake, float special, bool engineOn
 
     if (engineOn && special > 0.0f && tuning_.thrusterAccel > 0.0f) {
         thrusting_ = true;
+        // thrusterAccel is tuned at Earth gravity; scaling it keeps the thrust-to-weight
+        // ratio the same on every stage, so low gravity doesn't turn the lander into a rocket.
+        const float gravityScale = -b2World_GetGravity(world_).y / 9.8f;
         const b2Vec2 up = b2Body_GetWorldVector(chassis_, {0.0f, 1.0f});
-        b2Body_ApplyForceToCenter(chassis_, b2MulSV(totalMass_ * tuning_.thrusterAccel * special, up), true);
+        b2Body_ApplyForceToCenter(chassis_, b2MulSV(totalMass_ * tuning_.thrusterAccel * gravityScale * special, up),
+                                  true);
     } else if (engineOn && special > 0.0f && nitroReady && tuning_.nitroAccel > 0.0f) {
         boosting_ = true;
         const b2Vec2 fwd = b2Body_GetWorldVector(chassis_, {1.0f, 0.0f});
