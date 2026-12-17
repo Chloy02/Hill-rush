@@ -1,9 +1,13 @@
+// SPDX-FileCopyrightText: 2026 Hill Rush contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 #include "core/Math.hpp"
 #include "game/Draw.hpp"
 #include "game/Hud.hpp"
 #include "game/LiveRun.hpp"
 #include "game/OnlineUi.hpp"
 #include "game/Screens.hpp"
+#include "game/WorldView.hpp"
 #include "sim/Bot.hpp"
 
 #include <array>
@@ -418,7 +422,7 @@ void SplitRaceScreen::drawResults()
     if (ui.button("menu", ui.centered(120, 140, 220, 64), "MENU", ButtonKind::Back)) app_.showTitle();
 }
 
-// Pick the stage, both cars and the goal.
+// Pick the stage, both cars, the race length and the layout.
 class TwoPlayerSetupScreen : public Screen {
 public:
     explicit TwoPlayerSetupScreen(App& app) : Screen(app)
@@ -436,6 +440,11 @@ public:
         for (size_t i = 0; i < cars_.size(); ++i) {
             if (cars_[i]->id == p.selectedVehicle) car_[0] = car_[1] = static_cast<int>(i);
         }
+        // Stat bars are relative to the best car in the game (with this save's upgrades).
+        for (const VehicleDef& v : vehicles()) {
+            const Stats s = statsOf(v);
+            for (size_t k = 0; k < 4; ++k) best_[k] = std::fmax(best_[k], s[k]);
+        }
     }
 
     const char* name() const override { return "two-player"; }
@@ -446,63 +455,223 @@ public:
         if (app_.input().pressed(Action::Back)) app_.showTitle();
     }
 
-    void draw() override
-    {
-        Ui& ui = app_.ui();
-        DrawRectangleGradientV(0, 0, static_cast<int>(ui.width()) + 1, static_cast<int>(ui.height()) + 1,
-                               {54, 112, 190, 255}, {120, 190, 240, 255});
-        drawScreenTitle(app_, "2 PLAYERS");
-        const Rectangle panel = ui.centered(0, 20, 900, 470);
-        ui.panel(panel, {44, 52, 74, 245}, {30, 26, 38, 255}, 0.08f);
-
-        auto chooser = [&](const char* id, float dy, const char* label, Color labelColor, int& index, int count,
-                           const std::string& value) {
-            ui.text(label, {panel.x + ui.px(40), ui.height() * 0.5f + ui.px(dy - 16)}, ui.px(32), labelColor);
-            const std::string less = std::string(id) + "-";
-            const std::string more = std::string(id) + "+";
-            if (ui.button(less.c_str(), ui.centered(-30, dy, 56, 52), "<", ButtonKind::Info, true, 30)) {
-                index = (index + count - 1) % count;
-            }
-            if (ui.button(more.c_str(), ui.centered(370, dy, 56, 52), ">", ButtonKind::Info, true, 30)) {
-                index = (index + 1) % count;
-            }
-            ui.text(value.c_str(), {ui.width() * 0.5f + ui.px(170), ui.height() * 0.5f + ui.px(dy - 16)}, ui.px(30),
-                    WHITE, Align::Center);
-        };
-        const int carCount = static_cast<int>(cars_.size());
-        Settings& settings = app_.progress().settings;
-        int layout = settings.splitSideBySide ? 1 : 0;
-        chooser("stage", -170, "Stage", WHITE, stage_, static_cast<int>(stages_.size()), stages_[static_cast<size_t>(stage_)]->name);
-        chooser("p1", -100, "P1 drives", playerColor(0), car_[0], carCount, cars_[static_cast<size_t>(car_[0])]->name);
-        chooser("p2", -30, "P2 drives", playerColor(1), car_[1], carCount, cars_[static_cast<size_t>(car_[1])]->name);
-        chooser("goal", 40, "Race", WHITE, goal_, static_cast<int>(kGoals.size()), goalText(kGoals[static_cast<size_t>(goal_)]));
-        chooser("layout", 110, "Screen", WHITE, layout, 2, layout == 1 ? "SIDE BY SIDE" : "TOP / BOTTOM");
-        settings.splitSideBySide = layout == 1;  // saved when the race starts
-
-        ui.text("P1: A / D / W  or gamepad 1        P2: arrow keys  or gamepad 2",
-                {ui.width() * 0.5f, ui.height() * 0.5f + ui.px(168)}, ui.px(22), {170, 180, 205, 255}, Align::Center);
-
-        ui.setDefaultFocus("start");
-        if (ui.button("start", ui.centered(150, 300, 280, 70), "START", ButtonKind::Go)) {
-            app_.saveProgress();
-            app_.switchTo(std::make_unique<SplitRaceScreen>(app_, *stages_[static_cast<size_t>(stage_)],
-                                                            *cars_[static_cast<size_t>(car_[0])],
-                                                            *cars_[static_cast<size_t>(car_[1])],
-                                                            kGoals[static_cast<size_t>(goal_)],
-                                                            settings.splitSideBySide));
-            return;
-        }
-        if (ui.button("back", ui.centered(-150, 300, 220, 70), "BACK", ButtonKind::Back)) app_.showTitle();
-    }
+    void draw() override;
 
 private:
+    using Stats = std::array<float, 4>;  // power, top speed, grip, fuel
+
+    Stats statsOf(const VehicleDef& v) const
+    {
+        const VehicleTuning t = computeTuning(v, app_.progress().upgrades(v.id));
+        const float radius = v.wheels.empty() ? 0.4f : v.wheels.front().radius;
+        return {t.motorTorque, t.maxWheelSpeed * radius, t.tireFriction, t.fuelSeconds};
+    }
+
+    void drawStageBanner(Ui& ui);
+    void drawPlayerCard(Ui& ui, int i, Rectangle card);
+    void drawKeycap(Ui& ui, Vector2 at, const char* key, const char* label, Color accent);
+    void drawRaceLength(Ui& ui, Rectangle r);
+    void drawLayoutPicker(Ui& ui, Rectangle r);
+    bool clicked(Rectangle r) const
+    {
+        const Input& in = app_.input();
+        return in.mousePressed() && CheckCollisionPointRec(in.mouse(), r);
+    }
+
     std::vector<const StageDef*> stages_;
     std::vector<const VehicleDef*> cars_;
+    Stats best_{1.0f, 1.0f, 1.0f, 1.0f};
     int stage_ = 0;
     std::array<int, 2> car_{0, 0};
     int goal_ = 1;  // 1,000 m
     float time_ = 0.0f;
 };
+
+void TwoPlayerSetupScreen::draw()
+{
+    Ui& ui = app_.ui();
+    DrawRectangleGradientV(0, 0, static_cast<int>(ui.width()) + 1, static_cast<int>(ui.height()) + 1,
+                           {38, 52, 92, 255}, {22, 28, 48, 255});
+    drawScreenTitle(app_, "2 PLAYERS");
+    if (ui.button("back", ui.anchored(0.0f, 0.0f, 24, 24, 140, 54), "BACK", ButtonKind::Back, true, 26)) {
+        app_.showTitle();
+        return;
+    }
+
+    drawStageBanner(ui);
+    drawPlayerCard(ui, 0, ui.centered(-272, 52, 524, 300));
+    drawPlayerCard(ui, 1, ui.centered(272, 52, 524, 300));
+
+    const Color label{150, 165, 200, 255};
+    const Rectangle raceLabel = ui.centered(-534, 228, 0, 0);
+    const Rectangle screenLabel = ui.centered(46, 228, 0, 0);
+    ui.text("RACE LENGTH", {raceLabel.x, raceLabel.y}, ui.px(18), label);
+    ui.text("SCREEN", {screenLabel.x, screenLabel.y}, ui.px(18), label);
+    drawRaceLength(ui, ui.centered(-254, 278, 560, 54));
+    drawLayoutPicker(ui, ui.centered(130, 278, 168, 54));
+
+    ui.setDefaultFocus("start");
+    if (ui.button("start", ui.centered(420, 278, 260, 70), "START RACE", ButtonKind::Go, true, 34)) {
+        app_.saveProgress();
+        app_.switchTo(std::make_unique<SplitRaceScreen>(app_, *stages_[static_cast<size_t>(stage_)],
+                                                        *cars_[static_cast<size_t>(car_[0])],
+                                                        *cars_[static_cast<size_t>(car_[1])],
+                                                        kGoals[static_cast<size_t>(goal_)],
+                                                        app_.progress().settings.splitSideBySide));
+    }
+}
+
+void TwoPlayerSetupScreen::drawStageBanner(Ui& ui)
+{
+    const StageDef& stage = *stages_[static_cast<size_t>(stage_)];
+    const Rectangle r = ui.centered(0, -178, 1068, 128);
+    DrawRectangleRounded({r.x - ui.px(4), r.y - ui.px(4), r.width + ui.px(8), r.height + ui.px(8)}, 0.16f, 8, kInk);
+    drawStagePreview(stage, r, time_);
+    // Readable text over the landscape: a dark fade from the left.
+    DrawRectangleGradientH(static_cast<int>(r.x), static_cast<int>(r.y), static_cast<int>(r.width * 0.55f),
+                           static_cast<int>(r.height), draw::withAlpha(BLACK, 0.62f), draw::withAlpha(BLACK, 0.0f));
+    ui.text("STAGE", {r.x + ui.px(84), r.y + ui.px(16)}, ui.px(18), {255, 214, 60, 255});
+    ui.text(stage.name.c_str(), {r.x + ui.px(84), r.y + ui.px(36)}, ui.px(46), WHITE);
+    ui.text(stage.blurb.c_str(), {r.x + ui.px(84), r.y + ui.px(88)}, ui.px(18), {225, 230, 245, 255});
+    char count[16];
+    std::snprintf(count, sizeof(count), "%d / %zu", stage_ + 1, stages_.size());
+    ui.text(count, {r.x + r.width - ui.px(84), r.y + ui.px(16)}, ui.px(18), WHITE, Align::Right);
+    const int n = static_cast<int>(stages_.size());
+    if (ui.button("stage-", {r.x + ui.px(14), r.y + r.height * 0.5f - ui.px(28), ui.px(56), ui.px(56)}, "<",
+                  ButtonKind::Info, true, 30)) stage_ = (stage_ + n - 1) % n;
+    if (ui.button("stage+", {r.x + r.width - ui.px(70), r.y + r.height * 0.5f - ui.px(28), ui.px(56), ui.px(56)}, ">",
+                  ButtonKind::Info, true, 30)) stage_ = (stage_ + 1) % n;
+}
+
+void TwoPlayerSetupScreen::drawPlayerCard(Ui& ui, int i, Rectangle card)
+{
+    const Color accent = playerColor(static_cast<uint8_t>(i));
+    const VehicleDef& car = *cars_[static_cast<size_t>(car_[static_cast<size_t>(i)])];
+    DrawRectangleRounded({card.x - ui.px(4), card.y - ui.px(4), card.width + ui.px(8), card.height + ui.px(8)}, 0.1f, 8,
+                         kInk);
+    DrawRectangleRounded(card, 0.1f, 8, {44, 52, 78, 255});
+
+    // Header: player badge and car counter.
+    const Rectangle head{card.x, card.y, card.width, ui.px(46)};
+    DrawRectangleRounded(head, 0.5f, 8, accent);
+    DrawRectangle(static_cast<int>(head.x), static_cast<int>(head.y + head.height * 0.5f), static_cast<int>(head.width),
+                  static_cast<int>(head.height * 0.5f), accent);
+    ui.text(i == 0 ? "PLAYER 1" : "PLAYER 2", {head.x + ui.px(18), head.y + ui.px(7)}, ui.px(32), WHITE);
+    char count[32];
+    std::snprintf(count, sizeof(count), "CAR %d / %zu", car_[static_cast<size_t>(i)] + 1, cars_.size());
+    ui.text(count, {head.x + head.width - ui.px(18), head.y + ui.px(13)}, ui.px(20), WHITE, Align::Right);
+
+    // Car on a little stage.
+    const Rectangle stage{card.x + ui.px(14), head.y + head.height + ui.px(10), card.width - ui.px(28), ui.px(104)};
+    DrawRectangleGradientV(static_cast<int>(stage.x), static_cast<int>(stage.y), static_cast<int>(stage.width),
+                           static_cast<int>(stage.height), {92, 150, 214, 255}, {160, 205, 240, 255});
+    DrawRectangle(static_cast<int>(stage.x), static_cast<int>(stage.y + stage.height - ui.px(22)),
+                  static_cast<int>(stage.width), static_cast<int>(ui.px(22)), {96, 170, 70, 255});
+    DrawRectangle(static_cast<int>(stage.x), static_cast<int>(stage.y + stage.height - ui.px(22)),
+                  static_cast<int>(stage.width), static_cast<int>(ui.px(4)), {70, 130, 50, 255});
+    // Stand the car on the grass by its lowest wheel, so big wheels don't hang over its name.
+    float lowest = 0.0f;
+    for (const WheelDef& w : car.wheels) lowest = std::fmin(lowest, w.anchor.y - w.radius);
+    // Tall cars shrink to fit the box, from the lowest wheel up to the top of the driver's head.
+    const float top = car.neckAnchor.y + car.headLift + car.headRadius;
+    const float zoom = std::fmin(32.0f, (stage.height / ui.px(1.0f) - 30.0f) / (top - lowest));
+    const float grassY = stage.y + stage.height - ui.px(22);
+    // drawVehicleThumb puts the point 0.55 m above the chassis origin at `centre`.
+    drawVehicleThumb(ui, car, {stage.x + stage.width * 0.5f, grassY - (0.55f - lowest) * ui.px(zoom)}, zoom, time_);
+    const int n = static_cast<int>(cars_.size());
+    int& index = car_[static_cast<size_t>(i)];
+    const std::string id = std::string("car") + (i == 0 ? "1" : "2");
+    if (ui.button((id + "-").c_str(), {stage.x + ui.px(8), stage.y + stage.height * 0.5f - ui.px(30), ui.px(50), ui.px(50)},
+                  "<", ButtonKind::Info, true, 28)) index = (index + n - 1) % n;
+    if (ui.button((id + "+").c_str(),
+                  {stage.x + stage.width - ui.px(58), stage.y + stage.height * 0.5f - ui.px(30), ui.px(50), ui.px(50)},
+                  ">", ButtonKind::Info, true, 28)) index = (index + 1) % n;
+
+    ui.text(car.name.c_str(), {card.x + card.width * 0.5f, stage.y + stage.height + ui.px(4)}, ui.px(28), WHITE,
+            Align::Center);
+
+    // Stats, relative to the best car in the game.
+    const Stats s = statsOf(car);
+    static const char* kNames[4] = {"POWER", "SPEED", "GRIP", "FUEL"};
+    for (size_t k = 0; k < 4; ++k) {
+        const float colX = card.x + ui.px(22) + (k % 2 == 0 ? 0.0f : card.width * 0.5f - ui.px(8));
+        const float rowY = stage.y + stage.height + ui.px(40) + ui.px(22) * static_cast<float>(k / 2);
+        ui.text(kNames[k], {colX, rowY}, ui.px(16), {170, 182, 210, 255});
+        const Rectangle track{colX + ui.px(66), rowY + ui.px(4), card.width * 0.5f - ui.px(104), ui.px(10)};
+        DrawRectangleRounded(track, 1.0f, 6, {28, 32, 50, 255});
+        DrawRectangleRounded({track.x, track.y, track.width * clampf(s[k] / best_[k], 0.06f, 1.0f), track.height}, 1.0f,
+                             6, accent);
+    }
+
+    // Controls as key caps.
+    const float keyY = card.y + card.height - ui.px(26);
+    const float step = card.width / 3.0f;
+    const char* const keys1[3] = {"A", "D", "W"};
+    const char* const keys2[3] = {"LEFT", "RIGHT", "UP"};
+    const char* const labels[3] = {"BRAKE", "GAS", "BOOST"};
+    for (int k = 0; k < 3; ++k) {
+        drawKeycap(ui, {card.x + step * (static_cast<float>(k) + 0.5f), keyY}, i == 0 ? keys1[k] : keys2[k], labels[k],
+                   accent);
+    }
+}
+
+void TwoPlayerSetupScreen::drawKeycap(Ui& ui, Vector2 at, const char* key, const char* label, Color accent)
+{
+    const float size = ui.px(18);
+    const float w = std::fmax(ui.px(34), measureText(ui.assets(), key, size).x + ui.px(16));
+    const float h = ui.px(30);
+    const float gap = ui.px(8);
+    const float labelW = measureText(ui.assets(), label, ui.px(16)).x;
+    const float x0 = at.x - (w + gap + labelW) * 0.5f;
+    const Rectangle cap{x0, at.y - h * 0.5f, w, h};
+    DrawRectangleRounded({cap.x, cap.y + ui.px(3), cap.width, cap.height}, 0.35f, 6, {20, 22, 34, 255});
+    DrawRectangleRounded(cap, 0.35f, 6, {64, 74, 110, 255});
+    DrawRectangleRoundedLinesEx(cap, 0.35f, 6, ui.px(2), accent);
+    ui.text(key, {cap.x + cap.width * 0.5f, cap.y + ui.px(5)}, size, WHITE, Align::Center);
+    ui.text(label, {cap.x + cap.width + gap, cap.y + ui.px(7)}, ui.px(16), {190, 200, 225, 255});
+}
+
+void TwoPlayerSetupScreen::drawRaceLength(Ui& ui, Rectangle r)
+{
+    static const char* kLabels[5] = {"500 m", "1 km", "2 km", "5 km", "ENDLESS"};
+    DrawRectangleRounded({r.x - ui.px(3), r.y - ui.px(3), r.width + ui.px(6), r.height + ui.px(6)}, 0.5f, 8, kInk);
+    DrawRectangleRounded(r, 0.5f, 8, {30, 36, 58, 255});
+    const float w = r.width / 5.0f;
+    for (int k = 0; k < 5; ++k) {
+        const Rectangle seg{r.x + w * static_cast<float>(k) + ui.px(4), r.y + ui.px(4), w - ui.px(8), r.height - ui.px(8)};
+        const bool on = goal_ == k;
+        if (on) DrawRectangleRounded(seg, 0.5f, 8, {72, 190, 90, 255});
+        else if (CheckCollisionPointRec(app_.input().mouse(), seg)) DrawRectangleRounded(seg, 0.5f, 8, {52, 62, 96, 255});
+        ui.text(kLabels[k], {seg.x + seg.width * 0.5f, seg.y + ui.px(10)}, ui.px(22), WHITE, Align::Center);
+        if (clicked(seg)) goal_ = k;
+    }
+}
+
+void TwoPlayerSetupScreen::drawLayoutPicker(Ui& ui, Rectangle r)
+{
+    Settings& settings = app_.progress().settings;
+    for (int k = 0; k < 2; ++k) {
+        const Rectangle box{r.x + (r.width * 0.5f + ui.px(4)) * static_cast<float>(k), r.y, r.width * 0.5f - ui.px(4),
+                            r.height};
+        const bool on = settings.splitSideBySide == (k == 1);
+        DrawRectangleRounded({box.x - ui.px(3), box.y - ui.px(3), box.width + ui.px(6), box.height + ui.px(6)}, 0.3f, 8,
+                             kInk);
+        DrawRectangleRounded(box, 0.3f, 8, on ? Color{72, 190, 90, 255} : Color{30, 36, 58, 255});
+        // A tiny screen split the way this option splits it.
+        const Rectangle scr{box.x + box.width * 0.22f, box.y + box.height * 0.2f, box.width * 0.56f, box.height * 0.6f};
+        const Color a = playerColor(0);
+        const Color b = playerColor(1);
+        if (k == 0) {
+            DrawRectangleRec({scr.x, scr.y, scr.width, scr.height * 0.46f}, a);
+            DrawRectangleRec({scr.x, scr.y + scr.height * 0.54f, scr.width, scr.height * 0.46f}, b);
+        } else {
+            DrawRectangleRec({scr.x, scr.y, scr.width * 0.46f, scr.height}, a);
+            DrawRectangleRec({scr.x + scr.width * 0.54f, scr.y, scr.width * 0.46f, scr.height}, b);
+        }
+        DrawRectangleLinesEx(scr, ui.px(2), WHITE);
+        if (clicked(box)) settings.splitSideBySide = k == 1;
+    }
+}
 
 } // namespace
 
