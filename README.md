@@ -67,6 +67,13 @@ add no impassable walls - just more ways to crash and less fuel to waste.
 Records and level checkpoints are kept separately for each difficulty, and
 vehicle handling never changes.
 
+### Two players on one computer
+
+Title screen → **2 PLAYERS**: pick the stage, both cars and the race length,
+then race split-screen. P1 drives with `A` / `D` (`W` = boost) or the first
+gamepad, P2 with the arrow keys (`Up` = boost) or the second gamepad. Both use
+this save's upgrades; party races don't bank coins or records.
+
 ### Play online with friends
 
 Race up to three friends (four players) on the same Wi-Fi or network.
@@ -191,6 +198,7 @@ hillrush --help                       all options
 hillrush --windowed --size 1600x900   window size
 hillrush --play desert:bike           skip the menus (locked content = test drive, nothing saved)
 hillrush --daily                      skip the menus and start today's daily challenge
+hillrush --two-player --play moon:jeep  split-screen race straight away
 hillrush --host / --join ADDRESS      online race: open a room / join one (--name NAME)
 hillrush --autoplay                   let the autopilot drive (test drive; add --stunts for flips)
 hillrush --sim --stage moon --vehicle racecar --seconds 300

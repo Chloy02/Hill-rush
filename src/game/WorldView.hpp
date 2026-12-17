@@ -39,6 +39,9 @@ public:
     // Shakes the camera for `seconds` (crashes, hard landings).
     void shake(float strength, float seconds);
 
+    // The part of the window this view draws into (split-screen); empty = all of it.
+    void setViewport(Rectangle r) { viewport_ = r; }
+
 private:
     void drawSky(const Palette& pal, float time) const;
     void drawHills(const Palette& pal, int layer) const;
@@ -48,7 +51,10 @@ private:
     void drawPickups(const Session& session, const Assets& assets, float time) const;
     void drawWeather(const Palette& pal, float time) const;
 
+    Rectangle viewport() const;
+
     const StageDef* stage_ = nullptr;
+    Rectangle viewport_{0.0f, 0.0f, 0.0f, 0.0f};
     b2Vec2 centre_{0.0f, 0.0f};
     float ppm_ = 45.0f;
     float zoom_ = 1.0f;

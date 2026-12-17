@@ -13,6 +13,10 @@ std::unique_ptr<Screen> makeStageSelectScreen(App& app);
 std::unique_ptr<Screen> makeGarageScreen(App& app, bool backToTitle = false);
 std::unique_ptr<Screen> makeSettingsScreen(App& app);
 std::unique_ptr<Screen> makeMissionsScreen(App& app);
+// Two players on one computer, split-screen: pick cars, or race straight away.
+std::unique_ptr<Screen> makeTwoPlayerSetupScreen(App& app);
+std::unique_ptr<Screen> makeTwoPlayerRaceScreen(App& app, const std::string& stageId, const std::string& car1,
+                                                const std::string& car2);
 std::unique_ptr<Screen> makePlayScreen(App& app, const std::string& stageId, const std::string& vehicleId);
 // Today's daily challenge (same stage, vehicle and twist for everyone).
 std::unique_ptr<Screen> makeDailyPlayScreen(App& app);

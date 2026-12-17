@@ -68,11 +68,15 @@ public:
             app_.showStageSelect();
             return;
         }
-        if (ui.button("daily", ui.centered(-160, 144, 300, 64), "DAILY CHALLENGE", ButtonKind::Info, true, 30)) {
+        if (ui.button("daily", ui.centered(-218, 144, 212, 64), "DAILY CHALLENGE", ButtonKind::Info, true, 24)) {
             app_.switchTo(makeDailyPlayScreen(app_));
             return;
         }
-        if (ui.button("online", ui.centered(160, 144, 300, 64), "ONLINE RACE", ButtonKind::Info, true, 30)) {
+        if (ui.button("twoplayer", ui.centered(0, 144, 212, 64), "2 PLAYERS", ButtonKind::Info, true, 24)) {
+            app_.switchTo(makeTwoPlayerSetupScreen(app_));
+            return;
+        }
+        if (ui.button("online", ui.centered(218, 144, 212, 64), "ONLINE RACE", ButtonKind::Info, true, 24)) {
             app_.showOnlineMenu();
             return;
         }

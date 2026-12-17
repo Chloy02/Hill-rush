@@ -16,8 +16,11 @@ namespace {
 constexpr float kVisibleMetres = 14.0f;  // vertical metres on screen at rest
 const Color kInk{36, 26, 34, 255};
 
-float screenW() { return static_cast<float>(GetScreenWidth()); }
-float screenH() { return static_cast<float>(GetScreenHeight()); }
+// Size of the view being updated or drawn: the window, or one half of it in split-screen.
+// shortcut: set by WorldView::reset/update/draw for the helpers below; views aren't used from threads.
+Rectangle g_view{};
+float screenW() { return g_view.width > 0.0f ? g_view.width : static_cast<float>(GetScreenWidth()); }
+float screenH() { return g_view.height > 0.0f ? g_view.height : static_cast<float>(GetScreenHeight()); }
 
 // Draws a car see-through as one layer: into an offscreen texture first, so
 // its overlapping parts don't show through each other. Call inside BeginMode2D(cam).
@@ -214,8 +217,15 @@ void drawBridges(const Session& session, const Palette& pal)
 
 // ---------------------------------------------------------------------------
 
+Rectangle WorldView::viewport() const
+{
+    if (viewport_.width > 0.0f) return viewport_;
+    return {0.0f, 0.0f, static_cast<float>(GetScreenWidth()), static_cast<float>(GetScreenHeight())};
+}
+
 void WorldView::reset(const StageDef& stage, b2Vec2 focus)
 {
+    g_view = viewport_;
     stage_ = &stage;
     centre_ = {focus.x + 3.0f, focus.y + 1.5f};
     zoom_ = 1.0f;
@@ -227,6 +237,7 @@ void WorldView::reset(const StageDef& stage, b2Vec2 focus)
 
 void WorldView::update(float dt, b2Vec2 focus, b2Vec2 velocity)
 {
+    g_view = viewport_;
     const float speed = b2Length(velocity);
     const float lookAhead = clampf(velocity.x * 0.38f, -3.0f, 7.5f);
     const b2Vec2 target{focus.x + 2.5f + lookAhead, focus.y + 1.6f + clampf(velocity.y * 0.12f, -1.5f, 1.5f)};
@@ -262,7 +273,8 @@ Camera2D WorldView::camera() const
     Camera2D cam{};
     const b2Vec2 c = b2Add(centre_, shakeOffset_);
     cam.target = draw::rv(c);
-    cam.offset = {screenW() * 0.5f, screenH() * 0.5f};
+    const Rectangle v = viewport();
+    cam.offset = {v.x + v.width * 0.5f, v.y + v.height * 0.5f};
     cam.zoom = ppm_;
     return cam;
 }
@@ -277,9 +289,18 @@ void WorldView::draw(const Session& session, const VehiclePose& pose, const Part
 {
     const Palette& pal = paletteFor(session.stage().id);
     rlDisableBackfaceCulling();
+    g_view = viewport_;
+    const Rectangle area = viewport();
+    const bool split = viewport_.width > 0.0f;
+    if (split) BeginScissorMode(static_cast<int>(area.x), static_cast<int>(area.y), static_cast<int>(area.width),
+                                static_cast<int>(area.height));
+    // Sky, hills and weather are drawn in view space: shift them onto the view.
+    rlPushMatrix();
+    rlTranslatef(area.x, area.y, 0.0f);
     drawSky(pal, time);
     drawHills(pal, 0);
     drawHills(pal, 1);
+    rlPopMatrix();
 
     BeginMode2D(camera());
     drawTerrain(session, pal, assets);
@@ -334,7 +355,11 @@ void WorldView::draw(const Session& session, const VehiclePose& pose, const Part
         }
     }
     EndMode2D();
+    rlPushMatrix();
+    rlTranslatef(area.x, area.y, 0.0f);
     drawWeather(pal, time);
+    rlPopMatrix();
+    if (split) EndScissorMode();
 }
 
 void WorldView::drawSky(const Palette& pal, float time) const

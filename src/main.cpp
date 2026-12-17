@@ -33,6 +33,7 @@ void printHelp()
         "                          (default: ~/.local/share/hillrush)\n"
         "  --play STAGE[:VEHICLE]  skip the menus and start driving\n"
         "  --daily                 skip the menus and start today's daily challenge\n"
+        "  --two-player            skip the menus and start a split-screen race (with --play)\n"
         "  --difficulty LEVEL      easy, medium or hard (also selectable in Settings)\n"
         "  --autoplay              let the autopilot drive (add --stunts for flips)\n\n"
         "Online races (see README):\n"
@@ -139,6 +140,7 @@ int main(int argc, char** argv)
             game.playStage = v.substr(0, colon);
             if (colon != std::string::npos) game.playVehicle = v.substr(colon + 1);
         } else if (arg == "--daily") game.daily = true;
+        else if (arg == "--two-player") game.twoPlayer = true;
         else if (arg == "--autoplay") game.autoplay = true;
         else if (arg == "--stunts") {
             game.stunts = true;
